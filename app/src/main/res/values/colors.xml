@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fitme_primary">#FF2E7D32</color>
+    <color name="fitme_secondary">#FF66BB6A</color>
+    <color name="fitme_background">#FFF7F9F4</color>
+    <color name="fitme_on_background">#FF1B1B1B</color>
+</resources>

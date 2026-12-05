@@ -1,0 +1,67 @@
+package dev.georgejr.fitme.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.georgejr.fitme.data.GoalRepository
+import dev.georgejr.fitme.data.MealRepository
+import dev.georgejr.fitme.data.PreferenceRepository
+import dev.georgejr.fitme.domain.model.DailyGoal
+import dev.georgejr.fitme.domain.model.MealWithItems
+import dev.georgejr.fitme.domain.model.Nutrient
+import dev.georgejr.fitme.domain.model.Nutrients
+import dev.georgejr.fitme.domain.nutrition.NutritionCalculator
+import dev.georgejr.fitme.domain.nutrition.ProgressCalculator
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+
+/** The whole Home screen reads from one immutable snapshot of today. */
+data class HomeUiState(
+    val date: LocalDate,
+    val meals: List<MealWithItems> = emptyList(),
+    val consumed: Nutrients = Nutrients.ZERO,
+    val goal: Nutrients? = null,
+    val pinned: List<Nutrient> = emptyList(),
+) {
+    val hasGoals: Boolean
+        get() = ProgressCalculator.hasAnyGoal(goal)
+
+    val allGoalsUnset: Boolean
+        get() = ProgressCalculator.allGoalsUnset(goal)
+}
+
+/**
+ * Home reads the current day from the repositories.
+ *
+ * [today] is a parameter so tests can pin the clock (SPEC D36).
+ */
+class HomeViewModel(
+    mealRepository: MealRepository,
+    goalRepository: GoalRepository,
+    preferenceRepository: PreferenceRepository,
+    today: () -> LocalDate = { LocalDate.now() },
+) : ViewModel() {
+    private val date: LocalDate = today()
+
+    val state: StateFlow<HomeUiState> = combine(
+        mealRepository.observeDay(date),
+        goalRepository.observeGoals(),
+        preferenceRepository.observe(),
+    ) { meals, goals, preferences ->
+        HomeUiState(
+            date = date,
+            meals = meals,
+            consumed = NutritionCalculator.dayTotal(meals),
+            goal = goals.applicableOn(date)?.nutrients,
+            pinned = preferences.pinned,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = HomeUiState(date = date),
+    )
+}
+
+private fun List<DailyGoal>.applicableOn(date: LocalDate): DailyGoal? = filter { !it.effectiveFrom.isAfter(date) }.maxByOrNull { it.effectiveFrom }

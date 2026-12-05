@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Fit.me</string>
-    <string name="placeholder_tagline">Registre suas refeições e acompanhe suas metas.</string>
+
+    <string name="home_see_all">clique aqui para ver tudo</string>
+    <string name="home_new_meal">registrar uma nova refeição</string>
+    <string name="home_kcal_format">%1$s/%2$s</string>
+    <string name="home_kcal">kcal</string>
+    <string name="home_empty_meals">Nenhuma refeição registrada hoje.</string>
+
+    <string name="meal_breakfast">Café da manhã</string>
+    <string name="meal_lunch">Almoço</string>
+    <string name="meal_dinner">Janta</string>
+    <string name="meal_other">Outros</string>
+    <string name="meal_calories_format">Calorias: %1$s kcal</string>
+
+    <string name="action_view_meal">Ver informações nutricionais</string>
+    <string name="action_edit_meal">Editar refeição</string>
+    <string name="action_delete_meal">Excluir refeição</string>
+
+    <string name="nutrient_kcal">Calorias</string>
+    <string name="nutrient_protein">Proteína</string>
+    <string name="nutrient_carbs">Carboidratos</string>
+    <string name="nutrient_fat_total">Gordura total</string>
+    <string name="nutrient_fat_saturated">Gordura saturada</string>
+    <string name="nutrient_fat_poly">Gordura poliinsaturada</string>
+    <string name="nutrient_fat_mono">Gordura monoinsaturada</string>
+    <string name="nutrient_sodium">Sódio</string>
+
+    <string name="nutrient_short_kcal">kcal</string>
+    <string name="nutrient_short_protein">prot.</string>
+    <string name="nutrient_short_carbs">carb.</string>
+    <string name="nutrient_short_fat_total">gord.</string>
+    <string name="nutrient_short_fat_saturated">g. sat.</string>
+    <string name="nutrient_short_fat_poly">g. poli</string>
+    <string name="nutrient_short_fat_mono">g. mono</string>
+    <string name="nutrient_short_sodium">sódio</string>
+
+    <string name="nutrient_with_goal_format">%1$s: %2$s/%3$s %4$s</string>
+    <string name="nutrient_without_goal_format">%1$s: %2$s %3$s</string>
+    <string name="nutrient_over_goal">acima da meta</string>
+    <string name="nutrient_within_goal">dentro da meta</string>
+    <string name="nutrient_pinned">fixado</string>
+
+    <string name="goals_prompt">Defina suas metas para acompanhar seu dia.</string>
+    <string name="goals_action">Definir metas</string>
+
+    <string name="back">voltar</string>
+    <string name="coming_soon">Em construção</string>
 </resources>

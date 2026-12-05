@@ -80,3 +80,14 @@
 - Rationale: The schema test runs in the same JVM suite as everything else, so `make verify` proves AC-22 on every commit without an emulator. Keeping the copy debug-only means the shipped APK does not carry schema JSON.
 - Alternatives considered: pointing `schemaDirectory` at `src/debug/assets` — rejected because AC-22 names `schemas/`; moving the test to `androidTest` — it would stop running in CI, and D55 keeps device tests local; asserting that the JSON file exists — does not prove the helper can open it.
 - Follow-up: AGP 9.4.1 does not propagate the generated-directory dependency to every lint task, so the build declares `dependsOn` for tasks whose name contains `lint`. Revisit when AGP fixes it; the comment in `app/build.gradle.kts` marks the workaround.
+
+### D-09 — Coverage is gated per layer by a dedicated Gradle task
+
+- Date: 2026-12-04
+- Status: active
+- Context: D-03 requires `domain` at 90% and `data` at 80% with no global threshold, and excludes `ui`. Kover 0.9.11's project-level DSL (`kover { reports { verify { rule(name) { minBound(n) } } } }`) accepts only one bound per rule and `KoverVerifyRule` exposes no class filters, so a single rule cannot express two layers. The settings-level API (`org.jetbrains.kotlinx.kover.aggregation`) does expose per-rule filters, but its rules were never read by the project report tasks: `koverVerify` passed even with `minBound(100)`, and its aggregated XML stayed empty without a root `kover(project(":app"))` dependency.
+- Decision: Kover is applied as the project plugin only. `:app:koverXmlReport` produces the report with generated code excluded (`*_Impl*`, `*_ImplKt`, `*_Factory`, `*_Module*`, `Compose*`, `androidx.*`, `kotlinx.*`), and `:app:verifyCoverage` parses that XML and enforces one rule per layer: `dev.georgejr.fitme.domain.` at 90 and `dev.georgejr.fitme.data.` at 80. `make verify` runs it after `testDebugUnitTest`.
+- Rationale: The gate is deterministic, fails with a readable message naming the layer, the actual percentage and the required one, and does not depend on an experimental Kover API. The task also skips `_Impl` classes defensively in case the report filter changes.
+- Alternatives considered: one global Kover rule — rejected because it recreates the global gate D-03 forbids and would let `domain` fall to 80%; the settings/aggregation plugin — rejected after it proved inert for this build; a third-party coverage plugin — an extra dependency for a task of about 40 lines.
+- Evidence: `domain` 168/173 = 97.11%, `data` 275/275 = 100.00%, 124 tests green, `make verify` exit 0. Induced failure with `domain` at 100% produced `dev.georgejr.fitme.domain.: 97.11% (required 100%, 168/173 lines)` and exit 1.
+- Follow-up: If Kover ships a stable per-rule filter in the project DSL, replace the custom task and keep the thresholds unchanged.

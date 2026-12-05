@@ -1,9 +1,12 @@
+import java.util.Locale
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.spotless)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -55,6 +58,102 @@ android {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// Generated code is not part of the coverage gate; the layers below are hand-written.
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "androidx.*",
+                    "android.*",
+                    "kotlin.*",
+                    "kotlinx.*",
+                    "*_Impl*",
+                    "*_ImplKt",
+                    "*_Factory",
+                    "*_MembersInjector",
+                    "*Module_*",
+                    "Hilt_*",
+                    "Compose*",
+                )
+            }
+        }
+    }
+}
+
+// Line-coverage gate per layer (D-03). Kover 0.9.11 only verifies one global threshold through the
+// project DSL, so the per-layer rules are enforced here from the XML report Kover generates.
+val coverageRules: Map<String, Int> =
+    mapOf(
+        "dev.georgejr.fitme.domain." to 90,
+        "dev.georgejr.fitme.data." to 80,
+    )
+
+private fun org.w3c.dom.Element.lineCounter(): Pair<Int, Int> {
+    var covered = 0
+    var missed = 0
+    val nodes = childNodes
+    for (i in 0 until nodes.length) {
+        val node = nodes.item(i)
+        if (node is org.w3c.dom.Element && node.tagName == "counter" && node.getAttribute("type") == "LINE") {
+            covered += node.getAttribute("covered").toInt()
+            missed += node.getAttribute("missed").toInt()
+        }
+    }
+    return covered to missed
+}
+
+tasks.register("verifyCoverage") {
+    group = "verification"
+    description = "Fails when a layer is below its line-coverage threshold."
+    dependsOn("koverXmlReport")
+
+    val report = layout.buildDirectory.file("reports/kover/report.xml")
+    doLast {
+        val xml = report.get().asFile
+        check(xml.isFile) { "Coverage report not found at $xml" }
+
+        val document =
+            javax.xml.parsers.DocumentBuilderFactory
+                .newInstance()
+                .newDocumentBuilder()
+                .parse(xml)
+
+        val failures = mutableListOf<String>()
+        val classes = document.getElementsByTagName("class")
+        coverageRules.forEach { (prefix, minimum) ->
+            var covered = 0
+            var missed = 0
+            for (i in 0 until classes.length) {
+                val element = classes.item(i) as org.w3c.dom.Element
+                val name = element.getAttribute("name").replace('/', '.')
+                if (!name.startsWith(prefix) || "_Impl" in name) continue
+                val (layerCovered, layerMissed) = element.lineCounter()
+                covered += layerCovered
+                missed += layerMissed
+            }
+            val total = covered + missed
+            val percent = if (total == 0) 100.0 else 100.0 * covered / total
+            if (percent < minimum) {
+                failures +=
+                    String.format(
+                        Locale.ROOT,
+                        "%s: %.2f%% (required %d%%, %d/%d lines)",
+                        prefix,
+                        percent,
+                        minimum,
+                        covered,
+                        total,
+                    )
+            }
+        }
+
+        if (failures.isNotEmpty()) {
+            throw GradleException("Coverage gate failed:\n" + failures.joinToString("\n"))
+        }
+    }
 }
 
 spotless {

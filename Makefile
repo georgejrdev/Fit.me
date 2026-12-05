@@ -15,4 +15,4 @@ build:
 	$(GRADLE) :app:assembleDebug
 
 verify:
-	$(GRADLE) spotlessCheck lintDebug testDebugUnitTest :app:assembleDebug
+	$(GRADLE) spotlessCheck lintDebug testDebugUnitTest :app:verifyCoverage :app:assembleDebug

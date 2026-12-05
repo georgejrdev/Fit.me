@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -110,6 +111,36 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Defina suas metas para acompanhar seu dia.").assertDoesNotExist()
         composeRule.onNodeWithText("Definir metas").performClick().assertExists()
         assertThat(goalsClicked).isTrue()
+    }
+
+    @Test
+    fun `should ask before deleting a meal`() {
+        var deleted: Long? = null
+        composeRule.setContent {
+            FitMeTheme {
+                HomeScreen(
+                    state = HomeUiState(
+                        date = DATE,
+                        meals = listOf(mealWithItems()),
+                        consumed = Nutrients(kcal = 260.0),
+                        goal = Nutrients(kcal = 2000.0),
+                        pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
+                    ),
+                    onOpenNutrients = {},
+                    onNewMeal = {},
+                    onSetGoals = {},
+                    onViewMeal = {},
+                    onEditMeal = {},
+                    onDeleteMeal = { deleted = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Excluir refeição").performClick()
+        composeRule.onNodeWithText("Excluir refeição?").assertIsDisplayed()
+        composeRule.onNodeWithText("excluir").performClick()
+
+        assertThat(deleted).isEqualTo(1L)
     }
 
     private fun mealWithItems(): MealWithItems = MealWithItems(

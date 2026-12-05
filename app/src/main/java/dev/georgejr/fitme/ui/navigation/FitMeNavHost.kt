@@ -28,6 +28,10 @@ import dev.georgejr.fitme.ui.goals.GoalsScreen
 import dev.georgejr.fitme.ui.goals.GoalsViewModel
 import dev.georgejr.fitme.ui.home.HomeScreen
 import dev.georgejr.fitme.ui.home.HomeViewModel
+import dev.georgejr.fitme.ui.meal.MealEditScreen
+import dev.georgejr.fitme.ui.meal.MealEditViewModel
+import dev.georgejr.fitme.ui.meal.MealViewScreen
+import dev.georgejr.fitme.ui.meal.MealViewViewModel
 import dev.georgejr.fitme.ui.nutrients.NutrientDetailScreen
 
 @Composable
@@ -64,9 +68,9 @@ fun FitMeNavHost(
                 onOpenNutrients = { navController.navigate(NutrientDetailRoute) },
                 onNewMeal = { navController.navigate(AddMealRoute) },
                 onSetGoals = { navController.navigate(GoalsRoute) },
-                onViewMeal = { navController.navigate(ComingSoonRoute(title = "Ver refeição")) },
-                onEditMeal = { navController.navigate(ComingSoonRoute(title = "Editar refeição")) },
-                onDeleteMeal = { navController.navigate(ComingSoonRoute(title = "Excluir refeição")) },
+                onViewMeal = { mealId -> navController.navigate(ViewMealRoute(mealId)) },
+                onEditMeal = { mealId -> navController.navigate(EditMealRoute(mealId)) },
+                onDeleteMeal = viewModel::deleteMeal,
             )
         }
         composable<NutrientDetailRoute> {
@@ -78,8 +82,80 @@ fun FitMeNavHost(
             )
         }
         composable<AddMealRoute> {
-            ComingSoonScreen(
-                title = stringResource(R.string.home_new_meal),
+            val viewModel: MealEditViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        MealEditViewModel(
+                            mealId = null,
+                            mealRepository = container.mealRepository,
+                            foodRepository = container.foodRepository,
+                        )
+                    }
+                },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel) {
+                viewModel.saved.collect { navController.popBackStack() }
+            }
+            MealEditScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onTypeChange = viewModel::onTypeChange,
+                onAddFood = viewModel::openPicker,
+                onRemoveItem = viewModel::removeItem,
+                onSave = viewModel::save,
+                onClosePicker = viewModel::closePicker,
+                onQueryChange = viewModel::onQueryChange,
+                onFoodClick = viewModel::onFoodClick,
+                onQuantityChange = viewModel::onQuantityChange,
+                onAddSelected = viewModel::addSelectedFood,
+                onCreateFood = { navController.navigate(ComingSoonRoute(title = "Criar alimento")) },
+            )
+        }
+        composable<EditMealRoute> { entry ->
+            val mealId = entry.toRoute<EditMealRoute>().mealId
+            val viewModel: MealEditViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        MealEditViewModel(
+                            mealId = mealId,
+                            mealRepository = container.mealRepository,
+                            foodRepository = container.foodRepository,
+                        )
+                    }
+                },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel) {
+                viewModel.saved.collect { navController.popBackStack() }
+            }
+            MealEditScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onTypeChange = viewModel::onTypeChange,
+                onAddFood = viewModel::openPicker,
+                onRemoveItem = viewModel::removeItem,
+                onSave = viewModel::save,
+                onClosePicker = viewModel::closePicker,
+                onQueryChange = viewModel::onQueryChange,
+                onFoodClick = viewModel::onFoodClick,
+                onQuantityChange = viewModel::onQuantityChange,
+                onAddSelected = viewModel::addSelectedFood,
+                onCreateFood = { navController.navigate(ComingSoonRoute(title = "Criar alimento")) },
+            )
+        }
+        composable<ViewMealRoute> { entry ->
+            val mealId = entry.toRoute<ViewMealRoute>().mealId
+            val viewModel: MealViewViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        MealViewViewModel(mealId = mealId, mealRepository = container.mealRepository)
+                    }
+                },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            MealViewScreen(
+                state = state,
                 onBack = { navController.popBackStack() },
             )
         }

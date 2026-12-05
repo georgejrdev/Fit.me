@@ -15,6 +15,16 @@ object GoalsRoute
 @Serializable
 object AddMealRoute
 
+@Serializable
+data class EditMealRoute(
+    val mealId: Long,
+)
+
+@Serializable
+data class ViewMealRoute(
+    val mealId: Long,
+)
+
 /** Temporary destination for screens that are not implemented yet. */
 @Serializable
 data class ComingSoonRoute(

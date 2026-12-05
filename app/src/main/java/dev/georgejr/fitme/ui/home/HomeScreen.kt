@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +28,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +47,8 @@ import dev.georgejr.fitme.domain.model.Nutrients
 import dev.georgejr.fitme.domain.nutrition.NutritionCalculator
 import dev.georgejr.fitme.ui.format.formatKcal
 import dev.georgejr.fitme.ui.format.formatNumber
+import dev.georgejr.fitme.ui.meal.mealTypeLabel
+import dev.georgejr.fitme.ui.nutrients.nutrientShortLabel
 
 @Composable
 fun HomeScreen(
@@ -54,6 +61,8 @@ fun HomeScreen(
     onDeleteMeal: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var pendingDelete by remember { mutableStateOf<Long?>(null) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -93,12 +102,35 @@ fun HomeScreen(
                             meal = meal,
                             onView = { onViewMeal(meal.meal.id) },
                             onEdit = { onEditMeal(meal.meal.id) },
-                            onDelete = { onDeleteMeal(meal.meal.id) },
+                            onDelete = { pendingDelete = meal.meal.id },
                         )
                     }
                 }
             }
         }
+    }
+
+    pendingDelete?.let { mealId ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(text = stringResource(R.string.meal_delete_title)) },
+            text = { Text(text = stringResource(R.string.meal_delete_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingDelete = null
+                        onDeleteMeal(mealId)
+                    },
+                ) {
+                    Text(text = stringResource(R.string.meal_delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(text = stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 }
 
@@ -157,9 +189,9 @@ private fun KcalRing(
     consumed: Double,
     goal: Double?,
 ) {
-    val hasGoal = goal != null && goal > 0.0
-    val ratio = if (hasGoal) (consumed / goal!!).coerceIn(0.0, 1.0).toFloat() else 0f
-    val exceeded = hasGoal && consumed > goal!!
+    val target = goal?.takeIf { it > 0.0 }
+    val ratio = target?.let { (consumed / it).coerceIn(0.0, 1.0).toFloat() } ?: 0f
+    val exceeded = target != null && consumed > target
     val arcColor = if (exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     val ringColor = MaterialTheme.colorScheme.outline
 
@@ -187,8 +219,8 @@ private fun KcalRing(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = if (hasGoal) {
-                    stringResource(R.string.home_kcal_format, formatKcal(consumed), formatKcal(goal!!))
+                text = if (target != null) {
+                    stringResource(R.string.home_kcal_format, formatKcal(consumed), formatKcal(target))
                 } else {
                     formatKcal(consumed)
                 },
@@ -318,24 +350,4 @@ private fun MealCard(
             }
         }
     }
-}
-
-@Composable
-private fun mealTypeLabel(type: MealType): String = when (type) {
-    MealType.BREAKFAST -> stringResource(R.string.meal_breakfast)
-    MealType.LUNCH -> stringResource(R.string.meal_lunch)
-    MealType.DINNER -> stringResource(R.string.meal_dinner)
-    MealType.OTHER -> stringResource(R.string.meal_other)
-}
-
-@Composable
-private fun nutrientShortLabel(nutrient: Nutrient): String = when (nutrient) {
-    Nutrient.KCAL -> stringResource(R.string.nutrient_short_kcal)
-    Nutrient.PROTEIN -> stringResource(R.string.nutrient_short_protein)
-    Nutrient.CARBS -> stringResource(R.string.nutrient_short_carbs)
-    Nutrient.FAT_TOTAL -> stringResource(R.string.nutrient_short_fat_total)
-    Nutrient.FAT_SATURATED -> stringResource(R.string.nutrient_short_fat_saturated)
-    Nutrient.FAT_POLY -> stringResource(R.string.nutrient_short_fat_poly)
-    Nutrient.FAT_MONO -> stringResource(R.string.nutrient_short_fat_mono)
-    Nutrient.SODIUM -> stringResource(R.string.nutrient_short_sodium)
 }

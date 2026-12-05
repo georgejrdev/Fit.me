@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** The whole Home screen reads from one immutable snapshot of today. */
@@ -38,7 +39,7 @@ data class HomeUiState(
  * [today] is a parameter so tests can pin the clock (SPEC D36).
  */
 class HomeViewModel(
-    mealRepository: MealRepository,
+    private val mealRepository: MealRepository,
     goalRepository: GoalRepository,
     preferenceRepository: PreferenceRepository,
     today: () -> LocalDate = { LocalDate.now() },
@@ -62,6 +63,13 @@ class HomeViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState(date = date),
     )
+
+    /** Deletes a meal after the confirmation dialog (R28); the day flow updates the totals (AC-5). */
+    fun deleteMeal(mealId: Long) {
+        viewModelScope.launch {
+            mealRepository.deleteMeal(mealId)
+        }
+    }
 }
 
 private fun List<DailyGoal>.applicableOn(date: LocalDate): DailyGoal? = filter { !it.effectiveFrom.isAfter(date) }.maxByOrNull { it.effectiveFrom }

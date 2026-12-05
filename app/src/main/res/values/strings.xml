@@ -60,6 +60,31 @@
     <string name="goals_discard">descartar</string>
     <string name="goals_keep_editing">continuar editando</string>
 
+    <string name="meal_add_food">adicionar alimento</string>
+    <string name="meal_nutrients_title">Nutrientes da refeição</string>
+    <string name="meal_save">salvar</string>
+    <string name="meal_empty_items">Nenhum alimento adicionado.</string>
+    <string name="meal_remove_item">Remover alimento</string>
+    <string name="meal_save_no_items">Adicione pelo menos um alimento.</string>
+    <string name="meal_save_failed">Não foi possível salvar a refeição.</string>
+    <string name="meal_not_found">Refeição não encontrada.</string>
+    <string name="meal_discard_title">Descartar alterações?</string>
+    <string name="meal_discard_message">As alterações na refeição serão perdidas.</string>
+    <string name="meal_discard">descartar</string>
+    <string name="meal_keep_editing">continuar editando</string>
+    <string name="meal_delete_title">Excluir refeição?</string>
+    <string name="meal_delete_message">A refeição e seus alimentos serão removidos.</string>
+    <string name="meal_delete_confirm">excluir</string>
+    <string name="cancel">cancelar</string>
+
+    <string name="food_search_hint">buscar</string>
+    <string name="food_create_new">criar novo alimento</string>
+    <string name="food_picker_empty">Nenhum alimento encontrado.</string>
+    <string name="food_picker_no_catalog">Seu catálogo está vazio. Crie o primeiro alimento.</string>
+    <string name="food_quantity_hint">Inserir quantidade</string>
+    <string name="food_quantity_invalid">Informe uma quantidade válida.</string>
+    <string name="add_to_meal">adicionar à refeição</string>
+
     <string name="back">voltar</string>
     <string name="coming_soon">Em construção</string>
 </resources>

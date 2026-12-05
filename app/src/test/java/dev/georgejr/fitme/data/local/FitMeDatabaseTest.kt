@@ -42,7 +42,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should round trip every nutrient and a nullable brand when a food is stored`() = runBlocking {
+    fun `should round trip every nutrient and a nullable brand when a food is stored`() = runBlocking<Unit> {
         val food = FoodEntity(
             name = "Iogurte natural",
             brand = "Vigor",
@@ -78,7 +78,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should keep a null brand and a null last use when the food has none`() = runBlocking {
+    fun `should keep a null brand and a null last use when the food has none`() = runBlocking<Unit> {
         database.foodDao().insert(food(name = "Arroz", brand = null))
 
         val stored = database.foodDao().findAll().single()
@@ -88,7 +88,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should default the seven optional nutrients to zero when only kcal is written`() = runBlocking {
+    fun `should default the seven optional nutrients to zero when only kcal is written`() = runBlocking<Unit> {
         database.openHelper.writableDatabase.execSQL(
             """
             INSERT INTO food (name, reference_quantity, unit, kcal, archived, created_at, updated_at)
@@ -109,7 +109,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should delete every meal item when its meal is deleted`() = runBlocking {
+    fun `should delete every meal item when its meal is deleted`() = runBlocking<Unit> {
         val foodId = database.foodDao().insert(food())
         val mealId = database.mealDao().insert(meal())
         database.mealItemDao().insertAll(listOf(item(mealId, foodId), item(mealId, foodId, quantity = 50.0)))
@@ -121,7 +121,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should refuse to delete a food while a meal item still uses it`() = runBlocking {
+    fun `should refuse to delete a food while a meal item still uses it`() = runBlocking<Unit> {
         val foodId = database.foodDao().insert(food())
         val mealId = database.mealDao().insert(meal())
         database.mealItemDao().insertAll(listOf(item(mealId, foodId)))
@@ -133,7 +133,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should keep one goal per date and apply the latest values when the same date is saved twice`() = runBlocking {
+    fun `should keep one goal per date and apply the latest values when the same date is saved twice`() = runBlocking<Unit> {
         database.goalDao().upsert(goal(kcal = 2000.0))
         database.goalDao().upsert(goal(kcal = 2100.0))
 
@@ -144,7 +144,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should pick the most recent goal on or before the date`() = runBlocking {
+    fun `should pick the most recent goal on or before the date`() = runBlocking<Unit> {
         database.goalDao().upsert(goal(date = "2026-11-01", kcal = 1900.0))
         database.goalDao().upsert(goal(date = "2026-12-01", kcal = 2000.0))
 
@@ -188,7 +188,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should emit the stored food when the catalog is observed`() = runBlocking {
+    fun `should emit the stored food when the catalog is observed`() = runBlocking<Unit> {
         database.foodDao().observeAll().test {
             assertThat(awaitItem()).isEmpty()
 
@@ -200,7 +200,7 @@ class FitMeDatabaseTest {
     }
 
     @Test
-    fun `should store both pinned nutrients when preferences are saved`() = runBlocking {
+    fun `should store both pinned nutrients when preferences are saved`() = runBlocking<Unit> {
         database.preferenceDao().upsert(PreferenceEntity(pinned1 = "PROTEIN", pinned2 = "CARBS"))
 
         val stored = database.preferenceDao().get()

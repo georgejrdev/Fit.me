@@ -24,4 +24,7 @@ interface MealItemDao {
 
     @Query("DELETE FROM meal_item WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM meal_item WHERE meal_id = :mealId")
+    suspend fun deleteByMeal(mealId: Long)
 }

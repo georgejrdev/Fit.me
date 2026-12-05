@@ -112,6 +112,21 @@ internal fun MealWithItemsEntity.toDomain(): MealWithItems = MealWithItems(
     items = items.map { it.toDomain() },
 )
 
+/** Replaces the frozen nutrition of an item, keeping its id, meal, food and quantity. */
+internal fun MealItemEntity.withSnapshot(snapshot: MealItemSnapshot): MealItemEntity = copy(
+    foodName = snapshot.foodName,
+    unit = snapshot.unit.name,
+    referenceQuantity = snapshot.referenceQuantity,
+    kcal = snapshot.nutrients.kcal,
+    proteinG = snapshot.nutrients.proteinG,
+    carbsG = snapshot.nutrients.carbsG,
+    fatTotalG = snapshot.nutrients.fatTotalG,
+    fatSaturatedG = snapshot.nutrients.fatSaturatedG,
+    fatPolyG = snapshot.nutrients.fatPolyG,
+    fatMonoG = snapshot.nutrients.fatMonoG,
+    sodiumMg = snapshot.nutrients.sodiumMg,
+)
+
 internal fun GoalEntity.toDomain(): DailyGoal = DailyGoal(
     id = id,
     effectiveFrom = LocalDate.parse(effectiveFrom),

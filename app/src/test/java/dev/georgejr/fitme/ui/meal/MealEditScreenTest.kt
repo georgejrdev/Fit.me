@@ -1,9 +1,11 @@
 package dev.georgejr.fitme.ui.meal
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -82,16 +84,40 @@ class MealEditScreenTest {
         assertThat(added).isTrue()
     }
 
+    @Test
+    fun `should expand the meal type options inline and collapse on selection`() {
+        var changed: MealType? = null
+        setContent(
+            MealEditUiState(loading = false, type = MealType.BREAKFAST),
+            onTypeChange = { changed = it },
+        )
+
+        composeRule.onNodeWithText("Café da manhã", substring = true).performClick()
+
+        composeRule.onAllNodesWithText("Café da manhã", substring = true).assertCountEquals(2)
+        composeRule.onNodeWithText("Almoço").assertExists()
+        composeRule.onNodeWithText("Janta").assertExists()
+        composeRule.onNodeWithText("Outros").assertExists()
+
+        composeRule.onNodeWithText("Almoço").performClick()
+
+        assertThat(changed).isEqualTo(MealType.LUNCH)
+        composeRule.onAllNodesWithText("Janta").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Outros").assertCountEquals(0)
+        composeRule.onNodeWithText("Café da manhã", substring = true).assertExists()
+    }
+
     private fun setContent(
         state: MealEditUiState,
         onAddSelected: () -> Unit = {},
+        onTypeChange: (MealType) -> Unit = {},
     ) {
         composeRule.setContent {
             FitMeTheme {
                 MealEditScreen(
                     state = state,
                     onBack = {},
-                    onTypeChange = {},
+                    onTypeChange = onTypeChange,
                     onAddFood = {},
                     onRemoveItem = {},
                     onSave = {},

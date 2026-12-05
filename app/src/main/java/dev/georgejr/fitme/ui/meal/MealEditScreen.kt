@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,8 +24,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -186,6 +185,8 @@ private fun MealForm(
             Text(text = stringResource(R.string.meal_add_food))
         }
 
+        HorizontalDivider()
+
         if (state.items.isEmpty()) {
             Text(
                 text = stringResource(R.string.meal_empty_items),
@@ -237,22 +238,42 @@ private fun MealTypeSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Box {
+    Column {
         OutlinedButton(
-            onClick = { expanded = true },
+            onClick = { expanded = !expanded },
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(text = mealTypeLabel(type) + "  \u25be")
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            MealType.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(text = mealTypeLabel(option)) },
-                    onClick = {
-                        expanded = false
-                        onTypeChange(option)
-                    },
-                )
+
+        // Frame 13:293: the open selector is inline and pushes the form down, not an overlay.
+        if (expanded) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                shape = RoundedCornerShape(4.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column {
+                    MealType.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clickable {
+                                    expanded = false
+                                    onTypeChange(option)
+                                }
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = mealTypeLabel(option),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

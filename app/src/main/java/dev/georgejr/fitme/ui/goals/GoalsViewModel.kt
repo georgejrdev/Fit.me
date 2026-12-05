@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.georgejr.fitme.data.GoalRepository
 import dev.georgejr.fitme.domain.model.Nutrient
 import dev.georgejr.fitme.domain.model.Nutrients
+import dev.georgejr.fitme.ui.format.formatDecimalInput
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -104,17 +105,8 @@ internal fun parseGoals(values: Map<Nutrient, String>): GoalsParseResult {
     return GoalsParseResult.Valid(parsed.toNutrients())
 }
 
-/**
- * No grouping separator and comma as decimal mark, so the value can be parsed back.
- * A zero goal means "no goal" (D78), so the field starts empty as in the frame.
- */
-private fun formatForInput(value: Double): String = if (value <= 0.0) {
-    ""
-} else if (value == value.toLong().toDouble()) {
-    value.toLong().toString()
-} else {
-    value.toString().replace('.', ',')
-}
+/** A zero goal means "no goal" (D78), so the field starts empty as in the frame. */
+private fun formatForInput(value: Double): String = if (value <= 0.0) "" else formatDecimalInput(value)
 
 private fun Map<Nutrient, Double>.toNutrients(): Nutrients = Nutrients(
     kcal = getValue(Nutrient.KCAL),

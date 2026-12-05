@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.domain.nutrition.NutritionCalculator
+import dev.georgejr.fitme.ui.common.BackRow
 
 /** Read-only meal (frame `4:302`): the foods, then the eight nutrient totals. */
 @Composable
@@ -40,7 +41,7 @@ fun MealViewScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MealBackRow(onBack = onBack)
+        BackRow(onBack = onBack)
         HorizontalDivider()
 
         when {

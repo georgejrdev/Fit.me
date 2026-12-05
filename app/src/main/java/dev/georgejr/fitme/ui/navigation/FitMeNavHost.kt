@@ -24,6 +24,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.core.AppContainer
+import dev.georgejr.fitme.ui.food.FoodFormScreen
+import dev.georgejr.fitme.ui.food.FoodFormViewModel
 import dev.georgejr.fitme.ui.goals.GoalsScreen
 import dev.georgejr.fitme.ui.goals.GoalsViewModel
 import dev.georgejr.fitme.ui.home.HomeScreen
@@ -97,6 +99,9 @@ fun FitMeNavHost(
             LaunchedEffect(viewModel) {
                 viewModel.saved.collect { navController.popBackStack() }
             }
+            LaunchedEffect(Unit) {
+                viewModel.reloadIfClean()
+            }
             MealEditScreen(
                 state = state,
                 onBack = { navController.popBackStack() },
@@ -109,7 +114,8 @@ fun FitMeNavHost(
                 onFoodClick = viewModel::onFoodClick,
                 onQuantityChange = viewModel::onQuantityChange,
                 onAddSelected = viewModel::addSelectedFood,
-                onCreateFood = { navController.navigate(ComingSoonRoute(title = "Criar alimento")) },
+                onCreateFood = { navController.navigate(AddFoodRoute) },
+                onEditFood = { foodId -> navController.navigate(EditFoodRoute(foodId)) },
             )
         }
         composable<EditMealRoute> { entry ->
@@ -129,6 +135,9 @@ fun FitMeNavHost(
             LaunchedEffect(viewModel) {
                 viewModel.saved.collect { navController.popBackStack() }
             }
+            LaunchedEffect(Unit) {
+                viewModel.reloadIfClean()
+            }
             MealEditScreen(
                 state = state,
                 onBack = { navController.popBackStack() },
@@ -141,7 +150,8 @@ fun FitMeNavHost(
                 onFoodClick = viewModel::onFoodClick,
                 onQuantityChange = viewModel::onQuantityChange,
                 onAddSelected = viewModel::addSelectedFood,
-                onCreateFood = { navController.navigate(ComingSoonRoute(title = "Criar alimento")) },
+                onCreateFood = { navController.navigate(AddFoodRoute) },
+                onEditFood = { foodId -> navController.navigate(EditFoodRoute(foodId)) },
             )
         }
         composable<ViewMealRoute> { entry ->
@@ -157,6 +167,70 @@ fun FitMeNavHost(
             MealViewScreen(
                 state = state,
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable<AddFoodRoute> {
+            val viewModel: FoodFormViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        FoodFormViewModel(foodId = null, foodRepository = container.foodRepository)
+                    }
+                },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel) {
+                viewModel.saved.collect { navController.popBackStack() }
+            }
+            FoodFormScreen(
+                state = state,
+                onNameChange = viewModel::onNameChange,
+                onBrandChange = viewModel::onBrandChange,
+                onReferenceQuantityChange = viewModel::onReferenceQuantityChange,
+                onUnitChange = viewModel::onUnitChange,
+                onNutrientChange = viewModel::onNutrientChange,
+                onSave = viewModel::save,
+                onArchive = viewModel::onArchiveClick,
+                onBack = { navController.popBackStack() },
+                onConfirmDuplicate = viewModel::onConfirmDuplicate,
+                onDismissDuplicate = viewModel::onDismissDuplicate,
+                onConfirmRefresh = viewModel::onConfirmRefresh,
+                onDeclineRefresh = viewModel::onDeclineRefresh,
+                onConfirmArchive = viewModel::onConfirmArchive,
+                onDismissArchive = viewModel::onDismissArchive,
+            )
+        }
+        composable<EditFoodRoute> { entry ->
+            val foodId = entry.toRoute<EditFoodRoute>().foodId
+            val viewModel: FoodFormViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        FoodFormViewModel(
+                            foodId = foodId,
+                            foodRepository = container.foodRepository,
+                        )
+                    }
+                },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel) {
+                viewModel.saved.collect { navController.popBackStack() }
+            }
+            FoodFormScreen(
+                state = state,
+                onNameChange = viewModel::onNameChange,
+                onBrandChange = viewModel::onBrandChange,
+                onReferenceQuantityChange = viewModel::onReferenceQuantityChange,
+                onUnitChange = viewModel::onUnitChange,
+                onNutrientChange = viewModel::onNutrientChange,
+                onSave = viewModel::save,
+                onArchive = viewModel::onArchiveClick,
+                onBack = { navController.popBackStack() },
+                onConfirmDuplicate = viewModel::onConfirmDuplicate,
+                onDismissDuplicate = viewModel::onDismissDuplicate,
+                onConfirmRefresh = viewModel::onConfirmRefresh,
+                onDeclineRefresh = viewModel::onDeclineRefresh,
+                onConfirmArchive = viewModel::onConfirmArchive,
+                onDismissArchive = viewModel::onDismissArchive,
             )
         }
         composable<GoalsRoute> {

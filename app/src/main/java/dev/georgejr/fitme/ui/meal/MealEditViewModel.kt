@@ -173,6 +173,40 @@ class MealEditViewModel(
         }
     }
 
+    /**
+     * Reloads the stored meal when the draft is clean, so a food snapshot refresh made from the
+     * picker (R19) shows up here too. Unsaved drafts are left untouched.
+     */
+    fun reloadIfClean() {
+        val id = mealId ?: return
+        if (_state.value.isDirty || _state.value.loading) {
+            return
+        }
+
+        viewModelScope.launch {
+            val meal = mealRepository.mealWithItems(id) ?: return@launch
+            if (_state.value.isDirty) {
+                return@launch
+            }
+
+            loadedMeal = meal
+            _state.update { state ->
+                state.copy(
+                    type = meal.meal.type,
+                    items = meal.items.map { item ->
+                        MealItemDraft(
+                            key = nextKey++,
+                            foodId = item.foodId,
+                            snapshot = item.snapshot,
+                            quantity = item.quantity,
+                            createdAt = item.createdAt,
+                        )
+                    },
+                )
+            }
+        }
+    }
+
     fun removeItem(key: Long) {
         _state.update {
             it.copy(items = it.items.filterNot { item -> item.key == key }, isDirty = true)

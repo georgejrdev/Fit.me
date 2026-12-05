@@ -16,3 +16,13 @@ fun formatNumber(
 
 /** Calories are never shown with decimals. */
 fun formatKcal(value: Double): String = formatNumber(value, maxFractionDigits = 0)
+
+/**
+ * Formats [value] for an editable decimal field: no grouping separator and a comma as the
+ * decimal mark, so the text can be parsed back.
+ */
+fun formatDecimalInput(value: Double): String = if (value == value.toLong().toDouble()) {
+    value.toLong().toString()
+} else {
+    value.toString().replace('.', ',')
+}

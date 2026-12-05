@@ -101,6 +101,7 @@ class MealEditScreenTest {
                     onQuantityChange = {},
                     onAddSelected = onAddSelected,
                     onCreateFood = {},
+                    onEditFood = {},
                 )
             }
         }

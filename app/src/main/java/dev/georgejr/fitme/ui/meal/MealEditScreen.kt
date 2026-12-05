@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.domain.model.Food
 import dev.georgejr.fitme.domain.model.MealType
+import dev.georgejr.fitme.ui.common.BackRow
 import dev.georgejr.fitme.ui.format.formatNumber
 
 /**
@@ -69,6 +71,7 @@ fun MealEditScreen(
     onQuantityChange: (String) -> Unit,
     onAddSelected: () -> Unit,
     onCreateFood: () -> Unit,
+    onEditFood: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
@@ -96,6 +99,7 @@ fun MealEditScreen(
             onQuantityChange = onQuantityChange,
             onAddSelected = onAddSelected,
             onCreateFood = onCreateFood,
+            onEditFood = onEditFood,
             modifier = modifier,
         )
 
@@ -175,7 +179,7 @@ private fun MealForm(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MealBackRow(onBack = onBack)
+        BackRow(onBack = onBack)
         HorizontalDivider()
         MealTypeSelector(type = state.type, onTypeChange = onTypeChange)
         OutlinedButton(onClick = onAddFood, modifier = Modifier.fillMaxWidth()) {
@@ -302,13 +306,14 @@ private fun FoodPicker(
     onQuantityChange: (String) -> Unit,
     onAddSelected: () -> Unit,
     onCreateFood: () -> Unit,
+    onEditFood: (Long) -> Unit,
     modifier: Modifier,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MealBackRow(onBack = onBack)
+        BackRow(onBack = onBack)
         HorizontalDivider()
 
         OutlinedTextField(
@@ -354,6 +359,7 @@ private fun FoodPicker(
                     quantityError = picker.quantityError,
                     canAdd = state.canAddSelected,
                     onClick = { onFoodClick(food.id) },
+                    onEdit = { onEditFood(food.id) },
                     onQuantityChange = onQuantityChange,
                     onAdd = onAddSelected,
                 )
@@ -370,6 +376,7 @@ private fun FoodPickerCard(
     quantityError: Boolean,
     canAdd: Boolean,
     onClick: () -> Unit,
+    onEdit: () -> Unit,
     onQuantityChange: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
@@ -398,6 +405,12 @@ private fun FoodPickerCard(
                         text = "${formatNumber(food.referenceQuantity, maxFractionDigits = 1)} ${food.unit.symbol()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.food_edit),
                     )
                 }
                 RadioButton(selected = expanded, onClick = onClick)

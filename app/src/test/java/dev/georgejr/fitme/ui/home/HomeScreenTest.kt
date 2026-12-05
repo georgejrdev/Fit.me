@@ -5,6 +5,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.google.common.truth.Truth.assertThat
 import dev.georgejr.fitme.domain.model.Meal
 import dev.georgejr.fitme.domain.model.MealItem
 import dev.georgejr.fitme.domain.model.MealItemSnapshot
@@ -51,7 +54,7 @@ class HomeScreenTest {
 
         composeRule.onAllNodesWithText("0").assertCountEquals(3)
         composeRule.onNodeWithText("Defina suas metas para acompanhar seu dia.").assertIsDisplayed()
-        composeRule.onNodeWithText("Nenhuma refeição registrada hoje.").assertIsDisplayed()
+        composeRule.onNodeWithText("Nenhuma refeição registrada hoje.").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -80,6 +83,33 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Arroz; Feijão").assertIsDisplayed()
         composeRule.onNodeWithText("Calorias: 260 kcal").assertIsDisplayed()
         composeRule.onNodeWithText("260/2.000").assertIsDisplayed()
+    }
+
+    @Test
+    fun `should keep the goals action reachable after goals are set`() {
+        var goalsClicked = false
+        composeRule.setContent {
+            FitMeTheme {
+                HomeScreen(
+                    state = HomeUiState(
+                        date = DATE,
+                        consumed = Nutrients.ZERO,
+                        goal = Nutrients(kcal = 2300.0),
+                        pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
+                    ),
+                    onOpenNutrients = {},
+                    onNewMeal = {},
+                    onSetGoals = { goalsClicked = true },
+                    onViewMeal = {},
+                    onEditMeal = {},
+                    onDeleteMeal = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Defina suas metas para acompanhar seu dia.").assertDoesNotExist()
+        composeRule.onNodeWithText("Definir metas").performClick().assertExists()
+        assertThat(goalsClicked).isTrue()
     }
 
     private fun mealWithItems(): MealWithItems = MealWithItems(

@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.core.AppContainer
+import dev.georgejr.fitme.ui.goals.GoalsScreen
+import dev.georgejr.fitme.ui.goals.GoalsViewModel
 import dev.georgejr.fitme.ui.home.HomeScreen
 import dev.georgejr.fitme.ui.home.HomeViewModel
 import dev.georgejr.fitme.ui.nutrients.NutrientDetailScreen
@@ -33,6 +36,11 @@ fun FitMeNavHost(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    val goalsViewModelFactory = viewModelFactory {
+        initializer {
+            GoalsViewModel(goalRepository = container.goalRepository)
+        }
+    }
     val homeViewModelFactory = viewModelFactory {
         initializer {
             HomeViewModel(
@@ -76,8 +84,15 @@ fun FitMeNavHost(
             )
         }
         composable<GoalsRoute> {
-            ComingSoonScreen(
-                title = stringResource(R.string.goals_action),
+            val viewModel: GoalsViewModel = viewModel(factory = goalsViewModelFactory)
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel) {
+                viewModel.saved.collect { navController.popBackStack() }
+            }
+            GoalsScreen(
+                state = state,
+                onValueChange = viewModel::onValueChange,
+                onSave = viewModel::save,
                 onBack = { navController.popBackStack() },
             )
         }

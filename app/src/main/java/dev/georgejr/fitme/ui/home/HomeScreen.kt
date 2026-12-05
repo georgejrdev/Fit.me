@@ -59,7 +59,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item { AppTopBar() }
+        item { AppTopBar(onSetGoals = onSetGoals) }
         item { Header(state = state, onOpenNutrients = onOpenNutrients) }
         item { NewMealButton(onClick = onNewMeal) }
 
@@ -103,17 +103,24 @@ fun HomeScreen(
 }
 
 @Composable
-private fun AppTopBar() {
+private fun AppTopBar(onSetGoals: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().height(32.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(4.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(start = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            TextButton(onClick = onSetGoals) {
+                Text(text = stringResource(R.string.goals_action))
+            }
         }
     }
 }

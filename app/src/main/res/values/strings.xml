@@ -41,9 +41,24 @@
     <string name="nutrient_over_goal">acima da meta</string>
     <string name="nutrient_within_goal">dentro da meta</string>
     <string name="nutrient_pinned">fixado</string>
+    <string name="nutrient_no_goal">sem meta</string>
 
     <string name="goals_prompt">Defina suas metas para acompanhar seu dia.</string>
     <string name="goals_action">Definir metas</string>
+
+    <string name="goals_title">metas</string>
+    <string name="goals_subtitle">defina metas de consumo de nutrientes</string>
+    <string name="goals_label_protein">Proteínas</string>
+    <string name="goals_save">salvar</string>
+    <string name="goals_unit_kcal">KCAL</string>
+    <string name="goals_unit_g">g</string>
+    <string name="goals_unit_mg">mg</string>
+    <string name="goals_error_invalid">Informe um número válido.</string>
+    <string name="goals_error_negative">As metas não podem ser negativas.</string>
+    <string name="goals_discard_title">Descartar alterações?</string>
+    <string name="goals_discard_message">As alterações nas metas serão perdidas.</string>
+    <string name="goals_discard">descartar</string>
+    <string name="goals_keep_editing">continuar editando</string>
 
     <string name="back">voltar</string>
     <string name="coming_soon">Em construção</string>

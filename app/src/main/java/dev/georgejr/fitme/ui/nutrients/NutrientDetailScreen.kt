@@ -114,6 +114,14 @@ private fun NutrientBar(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (!progress.hasGoal) {
+                    Text(
+                        text = stringResource(R.string.nutrient_no_goal),
+                        modifier = Modifier.padding(end = 8.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (pinned) {
                     Icon(
                         imageVector = Icons.Filled.Star,
@@ -122,15 +130,17 @@ private fun NutrientBar(
                     )
                 }
             }
-            LinearProgressIndicator(
-                progress = { (progress.ratio ?: 0.0).coerceIn(0.0, 1.0).toFloat() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp)
-                    .height(6.dp)
-                    .semantics { contentDescription = stateDescription },
-                color = barColor,
-            )
+            if (progress.hasGoal) {
+                LinearProgressIndicator(
+                    progress = { (progress.ratio ?: 0.0).coerceIn(0.0, 1.0).toFloat() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                        .height(6.dp)
+                        .semantics { contentDescription = stateDescription },
+                    color = barColor,
+                )
+            }
         }
     }
 }

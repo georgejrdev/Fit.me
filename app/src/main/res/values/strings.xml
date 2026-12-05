@@ -40,7 +40,9 @@
     <string name="nutrient_without_goal_format">%1$s: %2$s %3$s</string>
     <string name="nutrient_over_goal">acima da meta</string>
     <string name="nutrient_within_goal">dentro da meta</string>
-    <string name="nutrient_pinned">fixado</string>
+    <string name="nutrient_pin">fixar nos contadores</string>
+    <string name="nutrient_unpin">remover dos contadores</string>
+    <string name="nutrient_pin_limit">Só é possível marcar dois nutrientes para serem exibidos nos widgets</string>
     <string name="nutrient_no_goal">sem meta</string>
 
     <string name="goals_prompt">Defina suas metas para acompanhar seu dia.</string>

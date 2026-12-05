@@ -80,7 +80,9 @@ fun FitMeNavHost(
             val state by viewModel.state.collectAsStateWithLifecycle()
             NutrientDetailScreen(
                 state = state,
+                onTogglePin = viewModel::togglePin,
                 onBack = { navController.popBackStack() },
+                pinLimitEvents = viewModel.pinLimit,
             )
         }
         composable<AddMealRoute> {

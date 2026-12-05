@@ -2,6 +2,7 @@ package dev.georgejr.fitme.ui.nutrients
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,20 +10,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,39 +37,76 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
+import dev.georgejr.fitme.domain.model.Nutrient
 import dev.georgejr.fitme.domain.model.Nutrients
 import dev.georgejr.fitme.domain.nutrition.NutrientProgress
 import dev.georgejr.fitme.domain.nutrition.ProgressCalculator
+import dev.georgejr.fitme.ui.home.DayCounters
 import dev.georgejr.fitme.ui.home.HomeUiState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
+/**
+ * The eight nutrient bars (frame `4:14`).
+ *
+ * The header repeats Home's day summary, and each bar except calories carries a star that pins
+ * or unpins the nutrient; a third pin shows the frame `16:456` snackbar (R7, AC-3).
+ */
 @Composable
 fun NutrientDetailScreen(
     state: HomeUiState,
+    onTogglePin: (Nutrient) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    pinLimitEvents: Flow<Unit> = emptyFlow(),
 ) {
     val progress = ProgressCalculator.progress(state.consumed, state.goal ?: Nutrients.ZERO)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val limitMessage = stringResource(R.string.nutrient_pin_limit)
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item {
-            TextButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null,
+    LaunchedEffect(pinLimitEvents, limitMessage) {
+        pinLimitEvents.collect { snackbarHostState.showSnackbar(limitMessage) }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                DayCounters(
+                    consumed = state.consumed,
+                    goal = state.goal,
+                    pinned = state.pinned,
                 )
-                Text(
-                    text = stringResource(R.string.back),
-                    modifier = Modifier.padding(start = 4.dp),
+            }
+            item {
+                TextButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                    )
+                    Text(
+                        text = stringResource(R.string.back),
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+            }
+            item { HorizontalDivider() }
+            items(items = progress, key = { it.nutrient.name }) { item ->
+                NutrientBar(
+                    progress = item,
+                    pinned = item.nutrient in state.pinned,
+                    onTogglePin = onTogglePin,
                 )
             }
         }
-        items(items = progress, key = { it.nutrient.name }) { item ->
-            NutrientBar(progress = item, pinned = item.nutrient in state.pinned)
-        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+        )
     }
 }
 
@@ -70,6 +114,7 @@ fun NutrientDetailScreen(
 private fun NutrientBar(
     progress: NutrientProgress,
     pinned: Boolean,
+    onTogglePin: (Nutrient) -> Unit,
 ) {
     val label = nutrientLabel(progress.nutrient)
     val unit = nutrientUnit(progress.nutrient)
@@ -119,12 +164,21 @@ private fun NutrientBar(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (pinned) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = stringResource(R.string.nutrient_pinned),
-                        modifier = Modifier.size(18.dp),
-                    )
+                // Calories live in the ring, so they are not pinnable (frame `4:14`).
+                if (progress.nutrient != Nutrient.KCAL) {
+                    IconButton(onClick = { onTogglePin(progress.nutrient) }) {
+                        Icon(
+                            imageVector = if (pinned) Icons.Filled.Star else Icons.Outlined.Star,
+                            contentDescription = stringResource(
+                                if (pinned) R.string.nutrient_unpin else R.string.nutrient_pin,
+                            ),
+                            tint = if (pinned) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
                 }
             }
             if (progress.hasGoal) {

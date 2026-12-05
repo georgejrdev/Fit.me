@@ -10,11 +10,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import com.google.common.truth.Truth.assertThat
 import dev.georgejr.fitme.domain.model.Nutrient
 import dev.georgejr.fitme.domain.model.Nutrients
 import dev.georgejr.fitme.ui.home.HomeUiState
 import dev.georgejr.fitme.ui.theme.FitMeTheme
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +42,7 @@ class NutrientDetailScreenTest {
                         goal = Nutrients(kcal = 2300.0, proteinG = 100.0, carbsG = 1600.0),
                         pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
                     ),
+                    onTogglePin = {},
                     onBack = {},
                 )
             }
@@ -60,6 +64,7 @@ class NutrientDetailScreenTest {
                         goal = null,
                         pinned = emptyList(),
                     ),
+                    onTogglePin = {},
                     onBack = {},
                 )
             }
@@ -81,6 +86,7 @@ class NutrientDetailScreenTest {
                         goal = Nutrients.ZERO,
                         pinned = emptyList(),
                     ),
+                    onTogglePin = {},
                     onBack = {},
                 )
             }
@@ -90,6 +96,79 @@ class NutrientDetailScreenTest {
         composeRule.onAllNodesWithText("sem meta").onFirst().assertIsDisplayed()
         composeRule.onAllNodesWithContentDescription("dentro da meta").assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription("acima da meta").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w390dp-h1000dp")
+    fun `should star only the seven non-calorie nutrients`() {
+        composeRule.setContent {
+            FitMeTheme {
+                NutrientDetailScreen(
+                    state = HomeUiState(
+                        date = DATE,
+                        consumed = Nutrients(kcal = 2124.0),
+                        goal = Nutrients(kcal = 2300.0),
+                        pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
+                    ),
+                    onTogglePin = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onAllNodesWithContentDescription("remover dos contadores").assertCountEquals(2)
+        composeRule.onAllNodesWithContentDescription("fixar nos contadores").assertCountEquals(5)
+        composeRule.onAllNodesWithContentDescription("fixado").assertCountEquals(0)
+    }
+
+    @Test
+    fun `should toggle the pinned nutrient when the star is tapped`() {
+        var toggled: Nutrient? = null
+        composeRule.setContent {
+            FitMeTheme {
+                NutrientDetailScreen(
+                    state = HomeUiState(
+                        date = DATE,
+                        consumed = Nutrients(kcal = 2124.0),
+                        goal = Nutrients(kcal = 2300.0),
+                        pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
+                    ),
+                    onTogglePin = { toggled = it },
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onAllNodesWithContentDescription("remover dos contadores").onFirst().performClick()
+
+        assertThat(toggled).isEqualTo(Nutrient.PROTEIN)
+    }
+
+    @Test
+    fun `should show the exact snackbar when a third nutrient is attempted`() {
+        val events = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        composeRule.setContent {
+            FitMeTheme {
+                NutrientDetailScreen(
+                    state = HomeUiState(
+                        date = DATE,
+                        consumed = Nutrients(kcal = 2124.0),
+                        goal = Nutrients(kcal = 2300.0),
+                        pinned = listOf(Nutrient.PROTEIN, Nutrient.CARBS),
+                    ),
+                    onTogglePin = {},
+                    onBack = {},
+                    pinLimitEvents = events,
+                )
+            }
+        }
+
+        composeRule.runOnIdle { events.tryEmit(Unit) }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText(
+                "Só é possível marcar dois nutrientes para serem exibidos nos widgets",
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private companion object {

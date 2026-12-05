@@ -2,7 +2,7 @@
 
 ## Pré-requisitos
 
-- JDK 17. `java -version` deve informar a versão 17.
+- JDK 21. `java -version` deve informar a versão 21.
 - Android SDK platform 37.1 (`platforms;android-37.1`) e build-tools 37.0.0.
 - Um arquivo `local.properties` na raiz do repositório apontando para o SDK, por exemplo `sdk.dir=/home/<usuario>/Android/Sdk`.
 - Um aparelho ou emulador Android 8.0 (API 26) ou superior, apenas para executar o app.

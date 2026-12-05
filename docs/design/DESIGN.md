@@ -22,7 +22,7 @@
 - Date: 2026-12-04
 - Status: active
 - Context: The project starts from an empty repository on a fast-moving Android toolchain. Compose 1.13.1 declares `minCompileSdk` 37.1, so `compileSdk = 37` alone fails the build. AGP 9.4.1 pins KSP 2.2.10-2.0.2, which does not match the Kotlin 2.5.0 compiler used by the Compose plugin.
-- Decision: Gradle 9.8.1; AGP 9.4.1 with built-in Kotlin support (no `kotlin-android` plugin, no `kapt`, no `kotlinOptions` block); Kotlin/Compose compiler plugin 2.5.0; KSP 2.3.15; Room 2.8.5; `compileSdk = 37` with `compileSdkMinor = 1`; `targetSdk = 37`; `minSdk = 26`; JDK 17.
+- Decision: Gradle 9.8.1; AGP 9.4.1 with built-in Kotlin support (no `kotlin-android` plugin, no `kapt`, no `kotlinOptions` block); Kotlin/Compose compiler plugin 2.5.0; KSP 2.3.15; Room 2.8.5; `compileSdk = 37` with `compileSdkMinor = 1`; `targetSdk = 37`; `minSdk = 26`; JDK 21 (the JDK baseline moved from 17 to 21 in D-06).
 - Rationale: `compileSdkMinor = 1` selects platform 37.1 and satisfies Compose's `minCompileSdk`. KSP 2.3.15 resolves above AGP's pinned 2.2.10-2.0.2 and was proven by a successful `kspDebugKotlin` run with Room on the classpath. AGP 9's built-in Kotlin removes the separate Kotlin Android plugin and the deprecated `kotlinOptions` block. `minSdk 26` covers Android 8.0 and newer without desugaring (D16).
 - Alternatives considered: `compileSdk = 38` preview — not a stable target; downgrading Compose — loses current Material 3 fixes; `kapt` — slower and deprecated; keeping KSP 2.2.10-2.0.2 — incompatible with Kotlin 2.5.0.
 
@@ -52,3 +52,31 @@
 - Decision: Keep the transitive components and document them; do not strip them with `tools:node="remove"`. `MainActivity` remains the only exported component the project itself declares. D59 is read as a rule about the app's own manifest, not about every transitive library.
 - Rationale: `ProfileInstallReceiver` is exported with `android:permission="android.permission.DUMP"`, which only shell and privileged system apps hold, and it answers only to `androidx.profileinstaller.action.*` broadcasts; removing it would break baseline profile installation and gain no reachable attack surface. `PreviewActivity` and `ComponentActivity` come from the Compose tooling artifact, which is `debugImplementation` only and never reaches the release APK. `InitializationProvider` and `Room`'s `MultiInstanceInvalidationService` are already `exported="false"`. Merged-manifest review stays part of every release check so a genuinely unguarded export is caught.
 - Alternatives considered: `tools:node="remove"` on `ProfileInstallReceiver` — loses profile installation for no real risk reduction; `androidx.profileinstaller` exclusions — the same, and the dependency returns with the next Compose bump; rewriting D59 — rejected because the intent (no reachable entry point beyond the launcher) is already satisfied and the spec stays as approved.
+
+### D-06 — JDK 21 is the build baseline
+
+- Date: 2026-12-04
+- Status: active
+- Context: S0 was built on JDK 17, so the Robolectric tests had to run on SDK 35. Robolectric 4.18.1 refuses SDK 36 on Java 17 with "Android SDK 36 requires Java 21". The developer machine now pins `java openjdk-21` through asdf, and the project has a `.tool-versions` file.
+- Decision: The project targets JDK 21. `.java-version`, `.tool-versions`, the README and both human guides name 21, and CI keeps reading `.java-version`, so CI and the machine run the same JVM.
+- Rationale: One JVM for local and CI removes the "works on my machine" class of failure. JDK 21 is the current LTS and is supported by AGP 9.4.1, Gradle 9.8.1, Kotlin 2.5.0 and KSP 2.3.15. It also unlocks Robolectric SDK 36 if a test ever needs it.
+- Alternatives considered: stay on 17 and keep tests at SDK 35 — rejected because the machine already moved and a split JDK is a silent source of divergence; target 25 — not needed by any dependency and not yet the machine default.
+
+### D-07 — Search, duplicate detection and ranking run in memory
+
+- Date: 2026-12-04
+- Status: active
+- Context: R24 and AC-13 require accent- and case-insensitive search ("cafe" finds "Café") ordered by recent use, then name. SQLite's `lower()` only folds ASCII, so a `LIKE`/`lower()` query cannot match "Café" against "cafe" without a normalized column or the ICU extension.
+- Decision: `FoodDao` only exposes ordered reads. `FoodSearch.normalize` (Unicode NFD minus combining marks, lowercase, whitespace collapsed) does matching, ranking and duplicate comparison in `RoomFoodRepository`, over the catalog loaded from Room.
+- Rationale: The MVP catalog is manual and small (the performance budget is 50 foods), so loading it is cheap and the rule lives in one tested pure function. A normalized column would add schema and migration surface for a problem that disappears at this size, and ICU is not guaranteed on every device.
+- Alternatives considered: a `name_normalized` column with an index — rejected as premature for a manual catalog; `LIKE` with `COLLATE NOCASE` — does not fold accents; SQLite ICU extension — an extra native dependency and not present on stock Android.
+
+### D-08 — Room schemas are copied into the debug assets for Robolectric
+
+- Date: 2026-12-04
+- Status: active
+- Context: AC-22 requires `MigrationTestHelper` to open schema v1 in a unit test. The helper reads the JSON from the instrumentation context's assets. Robolectric (through AGP's `test_config.properties`) points at the merged **debug** assets, not at the `test` source set, so `sourceSets["test"].assets` has no effect and the helper fails with "Cannot find the schema file in the assets folder".
+- Decision: A `CopyRoomSchemasTask` copies `app/schemas` into `build/generated/roomSchemas`, and `androidComponents.onVariants` attaches it to the debug variant through `addGeneratedSourceDirectory`. The release variant never includes it.
+- Rationale: The schema test runs in the same JVM suite as everything else, so `make verify` proves AC-22 on every commit without an emulator. Keeping the copy debug-only means the shipped APK does not carry schema JSON.
+- Alternatives considered: pointing `schemaDirectory` at `src/debug/assets` — rejected because AC-22 names `schemas/`; moving the test to `androidTest` — it would stop running in CI, and D55 keeps device tests local; asserting that the JSON file exists — does not prove the helper can open it.
+- Follow-up: AGP 9.4.1 does not propagate the generated-directory dependency to every lint task, so the build declares `dependsOn` for tasks whose name contains `lint`. Revisit when AGP fixes it; the comment in `app/build.gradle.kts` marks the workaround.

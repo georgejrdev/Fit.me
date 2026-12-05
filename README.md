@@ -9,11 +9,11 @@ Fit.me is an offline Android app to log meals and track daily intake against per
 - Kotlin with Jetpack Compose and Material 3
 - MVVM with a manual `AppContainer` in a single `:app` module
 - Room (SQLite) with KSP for persistence
-- Gradle 9.8.1, AGP 9.4.1, JDK 17
+- Gradle 9.8.1, AGP 9.4.1, JDK 21
 
 ## Requirements
 
-- JDK 17
+- JDK 21
 - Android SDK platform 37.1 (`platforms;android-37.1`) and build-tools 37.0.0
 - An Android 8.0 (API 26) or newer device or emulator to run the app
 
@@ -27,7 +27,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Quickstart
 
-1. Install JDK 17 and the Android SDK packages listed above.
+1. Install JDK 21 and the Android SDK packages listed above.
 2. Point `local.properties` at the SDK, for example `sdk.dir=/home/<user>/Android/Sdk`.
 3. Run `make verify`, then install the APK with the command above.
 

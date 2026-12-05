@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     alias(libs.plugins.spotless)
 }
 
@@ -39,10 +40,21 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    sourceSets.getByName("debug").assets.directories.add(
+        layout.buildDirectory
+            .dir("generated/roomSchemas")
+            .get()
+            .asFile.absolutePath,
+    )
+
     lint {
         abortOnError = true
         warningsAsErrors = false
     }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 spotless {
@@ -80,5 +92,47 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+/**
+ * Robolectric reads assets from the merged debug assets, so the exported Room schemas are copied
+ * into the debug variant by AGP. The release APK never ships them.
+ */
+abstract class CopyRoomSchemasTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val schemas: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val target = output.get().asFile
+        target.deleteRecursively()
+        schemas.get().asFile.copyRecursively(target, overwrite = true)
+    }
+}
+
+val copyRoomSchemasToDebugAssets =
+    tasks.register<CopyRoomSchemasTask>("copyRoomSchemasToDebugAssets") {
+        schemas.set(layout.projectDirectory.dir("schemas"))
+        output.set(layout.buildDirectory.dir("generated/roomSchemas"))
+    }
+
+// AGP 9.4.1 does not wire generated assets into every lint task, so declare it explicitly.
+tasks.matching { it.name.contains("lint", ignoreCase = true) }.configureEach {
+    dependsOn(copyRoomSchemasToDebugAssets)
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType == "debug") {
+            variant.sources.assets?.addGeneratedSourceDirectory(
+                copyRoomSchemasToDebugAssets,
+                CopyRoomSchemasTask::output,
+            )
+        }
+    }
 }

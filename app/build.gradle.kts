@@ -1,4 +1,5 @@
 import java.util.Locale
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,6 +11,23 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// `version.properties` is the single source of truth for the release version (SPEC D64). The
+// release workflow validates the pushed tag against it before building.
+val versionProperties =
+    Properties().apply {
+        val file = rootProject.file("version.properties")
+        require(file.isFile) { "version.properties is missing at $file" }
+        file.inputStream().use { load(it) }
+    }
+
+val appVersionName: String =
+    versionProperties.getProperty("VERSION_NAME")
+        ?: error("VERSION_NAME is missing from version.properties")
+
+val appVersionCode: Int =
+    versionProperties.getProperty("VERSION_CODE")?.toIntOrNull()
+        ?: error("VERSION_CODE must be an integer in version.properties")
+
 android {
     namespace = "dev.georgejr.fitme"
     compileSdk = 37
@@ -19,15 +37,43 @@ android {
         applicationId = "dev.georgejr.fitme"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Release signing is supplied by the environment (SPEC D61): the keystore never enters the
+    // repository. Local builds without these variables produce an unsigned release APK instead of
+    // failing, so `make verify` and `make release` stay usable on a fresh checkout. When
+    // FITME_KEYSTORE_PATH is set, the other three are required: a half-configured keystore must
+    // fail here, not later inside the signing task.
+    //
+    // `providers.environmentVariable` reads the client's environment, unlike `System.getenv`,
+    // which can return the long-lived Gradle daemon's environment.
+    signingConfigs {
+        val keystorePath = providers.environmentVariable("FITME_KEYSTORE_PATH").orNull
+        if (!keystorePath.isNullOrBlank()) {
+            val keystoreSecret = providers.environmentVariable("FITME_KEYSTORE_PASSWORD").orNull
+            val alias = providers.environmentVariable("FITME_KEY_ALIAS").orNull
+            val keySecret = providers.environmentVariable("FITME_KEY_PASSWORD").orNull
+            check(!keystoreSecret.isNullOrBlank() && !alias.isNullOrBlank() && !keySecret.isNullOrBlank()) {
+                "FITME_KEYSTORE_PATH is set, so FITME_KEYSTORE_PASSWORD, FITME_KEY_ALIAS and " +
+                    "FITME_KEY_PASSWORD are required too."
+            }
+            create("release") {
+                storeFile = rootProject.file(keystorePath)
+                storePassword = keystoreSecret
+                keyAlias = alias
+                keyPassword = keySecret
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

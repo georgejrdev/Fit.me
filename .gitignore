@@ -25,6 +25,9 @@ captures/
 *.keystore
 keystore.properties
 
+# Release packaging
+dist/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -116,6 +116,22 @@ Why each flag matters:
   act's image does not.
 - `--pull=false` — the image was already pulled (or checked) by the script.
 
+## Release workflow
+
+`.github/workflows/release.yml` is the second workflow. It is not part of `Verify` and `make
+ci-local` does not run it: it is triggered only by a `v*` tag push, because it publishes a signed
+artifact and cannot be meaningfully replayed locally without the keystore and the four repository
+secrets.
+
+It performs the same setup as `Verify` (checkout with full history, JDK 21, Gradle, the SDK script),
+then validates the tag against `version.properties`, checks that the signing secrets exist, runs
+`make verify`, builds the signed APK, packages it with `scripts/package-release.sh`, uploads
+`dist/*` as an artifact, and creates the GitHub release. The `Release` job declares
+`contents: write`, which the release step needs; the workflow default stays `contents: read`.
+
+The release process, the one-time keystore and secrets setup, the version bump rules and the local
+commands are documented in [docs/release.md](release.md).
+
 ## Storage
 
 Beyond a normal Android setup, `make ci-local` needs the 2.32 GB image, the 362 MB JDK cache and
@@ -147,5 +163,6 @@ is ignored by Git.
 
 2026-12-06: `act` 0.2.99, Docker 29.10.1, medium image, host SDK mounted read-only with the
 licences overlay, local artifact server. Exit 0; every step green, including the upload;
-`app-debug.zip` 14 MB. The GitHub-hosted run is still pending because the repository has no
-remote configured.
+`app-debug.zip` 14 MB. The GitHub-hosted run is still pending: no tag or push was made from this
+environment, and the first release needs the repository secrets described in
+[docs/release.md](release.md).

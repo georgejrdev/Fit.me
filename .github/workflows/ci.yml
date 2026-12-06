@@ -37,19 +37,7 @@ jobs:
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
 
       - name: Install Android SDK packages
-        shell: bash
-        run: |
-          if [ -z "${ANDROID_HOME:-}" ]; then
-            echo "ANDROID_HOME is not set; the runner image must provide the Android SDK." >&2
-            exit 1
-          fi
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$sdkmanager" ]; then
-            echo "sdkmanager not found at $sdkmanager." >&2
-            exit 1
-          fi
-          printf 'y\n%.0s' {1..100} | "$sdkmanager" --licenses > /dev/null
-          "$sdkmanager" --install "platforms;android-37.1" "build-tools;37.0.0"
+        run: bash scripts/install-android-sdk.sh
 
       - name: Lint
         run: make lint

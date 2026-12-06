@@ -208,9 +208,13 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 - [ ] AC-25: The Auto Backup rules include the database and preferences and exclude the cache.
 - [ ] AC-26: With an empty catalog, the add-food screen shows the empty-state explanation and the
       "criar novo alimento" action; after creating a food, it appears in the list.
-- [ ] AC-27: A nutrient whose goal is 0 shows "sem meta" with no bar and no `NaN`; the "set your
-      goals" prompt appears only while all eight goals are 0.
+- [ ] AC-27: A nutrient whose goal is 0 shows "sem meta" with no progress fill (the frame's 16 dp
+      colour strip stays) and no `NaN`; the "set your goals" prompt appears only while all eight
+      goals are 0.
 - [ ] AC-28: The built APK declares `applicationId` `dev.georgejr.fitme`.
+- [ ] AC-29: Pushing a `vX.Y.Z` tag publishes a signed `fitme-X.Y.Z.apk` and its SHA-256 to
+      GitHub Releases, with the tag's description and a changelog grouped by commit type; the APK
+      installs over the previous version.
 
 ## 9. Constraints
 
@@ -345,3 +349,5 @@ None. Every branch was decided or explicitly deferred during the kickoff.
 | 2026-12-04 | Round 7: applicationId, empty-catalog state, goal 0 semantics (D76–D78); AC-26 to AC-28 | User approved the specification |
 | 2026-12-04 | Status changed to approved | Explicit user approval |
 | 2026-12-04 | Platform changed to native Android/Kotlin (D14); D3 superseded; hosting/budget re-scoped | User corrected the platform after Round 0 |
+| 2026-12-05 | AC-27 clarified: a goal-0 nutrient keeps frame `4:14`'s 16 dp colour strip and has no progress fill | User chose literal Figma fidelity over the "no bar" wording |
+| 2026-12-06 | Release pipeline: `vX.Y.Z` tags publish the signed APK, its SHA-256, the tag description and a generated changelog to GitHub Releases (D19, D61, D64, D71); AC-29 added | User requested installable releases with a version description and changelog |

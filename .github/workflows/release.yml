@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  Release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      - name: Set up Gradle
+        # v4.4.3 — third-party action, pinned to a commit as required by the repository rules.
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+
+      - name: Install Android SDK packages
+        run: bash scripts/install-android-sdk.sh
+
+      - name: Validate the release tag
+        run: make release-check TAG="$GITHUB_REF_NAME"
+
+      - name: Check the signing secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing repository secret: $name"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Verify the project
+        run: make verify
+
+      - name: Decode the release keystore
+        env:
+          FITME_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$FITME_KEYSTORE_PATH"
+
+      - name: Build the signed release APK
+        env:
+          FITME_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          FITME_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          FITME_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          FITME_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: make release
+
+      - name: Package the APK and checksum
+        env:
+          # Optional defence in depth: when set, the APK must be signed by this certificate.
+          # A fingerprint is public information, so it is a repository variable, not a secret.
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: make package-release TAG="$GITHUB_REF_NAME"
+
+      - name: Upload the release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitme-release
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # A published release is immutable. A rerun is a no-op only when the assets are
+            # already attached; a partial or draft release fails loudly instead of reporting
+            # success with an APK that never reached the release.
+            if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = "true" ]; then
+              echo "::error::Release $TAG exists as a draft; publish or delete it before re-running."
+              exit 1
+            fi
+            assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            if printf '%s\n' "$assets" | grep -qx "fitme-${version}.apk" &&
+              printf '%s\n' "$assets" | grep -qx "fitme-${version}.apk.sha256"; then
+              echo "Release $TAG already carries its assets; nothing to do."
+              exit 0
+            fi
+            echo "::error::Release $TAG exists without the expected assets; a published release is not modified."
+            exit 1
+          fi
+          make -s release-notes TAG="$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" \
+            --title "Fit.me $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/*.apk dist/*.sha256
+
+      - name: Remove the keystore
+        if: always()
+        env:
+          FITME_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+        run: rm -f "$FITME_KEYSTORE_PATH"

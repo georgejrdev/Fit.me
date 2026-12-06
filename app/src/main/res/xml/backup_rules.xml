@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and older (fullBackupContent). SPEC D70, AC-25.
+
+  Only the domains listed here are backed up. `cache` is not a backup domain at all, so an
+  explicit include list excludes it by omission.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="sharedpref" path="." />
+</full-backup-content>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 and newer (dataExtractionRules). SPEC D70, AC-25.
+
+  Cloud backup and device transfer both carry only the Room database and the preferences.
+  `cache` is not a backup domain, so it is excluded by omission. Cloud backup additionally
+  requires client-side encryption: without it the health data is not uploaded (D22/SPEC D70).
+-->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="database" path="." />
+        <include domain="sharedpref" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+        <include domain="sharedpref" path="." />
+    </device-transfer>
+</data-extraction-rules>

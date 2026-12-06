@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  Verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        # Temurin is the distribution the hosted runners pre-cache; the version
+        # comes from .java-version (21). Any certified JDK 21 builds the app.
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      - name: Set up Gradle
+        # v4.4.3 — third-party action, pinned to a commit as required by the repository rules.
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+
+      - name: Install Android SDK packages
+        run: bash scripts/install-android-sdk.sh
+
+      - name: Lint
+        run: make lint
+
+      - name: Run unit tests
+        run: make test
+
+      - name: Verify coverage
+        run: make coverage
+
+      - name: Build the debug APK
+        run: make build
+
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

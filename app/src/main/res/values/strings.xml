@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fit.me</string>
+
+    <string name="nav_home">Início</string>
+    <string name="nav_goals">Metas</string>
+
+    <string name="home_see_all">clique aqui para ver tudo</string>
+    <string name="home_new_meal">registrar uma nova refeição</string>
+    <string name="home_kcal_format">%1$s/%2$s</string>
+    <string name="home_kcal">kcal</string>
+    <string name="home_empty_meals">Nenhuma refeição registrada hoje.</string>
+
+    <string name="meal_breakfast">Café da manhã</string>
+    <string name="meal_lunch">Almoço</string>
+    <string name="meal_dinner">Janta</string>
+    <string name="meal_other">Outros</string>
+    <string name="meal_calories_format">Calorias: %1$s kcal</string>
+
+    <string name="action_view_meal">Ver informações nutricionais</string>
+    <string name="action_edit_meal">Editar refeição</string>
+    <string name="action_delete_meal">Excluir refeição</string>
+
+    <string name="nutrient_kcal">Calorias</string>
+    <string name="nutrient_protein">Proteína</string>
+    <string name="nutrient_carbs">Carboidratos</string>
+    <string name="nutrient_fat_total">Gordura total</string>
+    <string name="nutrient_fat_saturated">Gordura saturada</string>
+    <string name="nutrient_fat_poly">Gordura poliinsaturada</string>
+    <string name="nutrient_fat_mono">Gordura monoinsaturada</string>
+    <string name="nutrient_sodium">Sódio</string>
+
+    <string name="nutrient_short_kcal">kcal</string>
+    <string name="nutrient_short_protein">prot.</string>
+    <string name="nutrient_short_carbs">carb.</string>
+    <string name="nutrient_short_fat_total">gord.</string>
+    <string name="nutrient_short_fat_saturated">g. sat.</string>
+    <string name="nutrient_short_fat_poly">g. poli</string>
+    <string name="nutrient_short_fat_mono">g. mono</string>
+    <string name="nutrient_short_sodium">sódio</string>
+
+    <string name="nutrient_with_goal_format">%1$s: %2$s/%3$s %4$s</string>
+    <string name="nutrient_without_goal_format">%1$s: %2$s %3$s</string>
+    <string name="nutrient_over_goal">acima da meta</string>
+    <string name="nutrient_within_goal">dentro da meta</string>
+    <string name="nutrient_pin">fixar nos contadores</string>
+    <string name="nutrient_unpin">remover dos contadores</string>
+    <string name="nutrient_pin_limit">Só é possível marcar dois nutrientes para serem exibidos nos widgets</string>
+    <string name="nutrient_no_goal">sem meta</string>
+
+    <string name="goals_prompt">Defina suas metas para acompanhar seu dia.</string>
+    <string name="goals_action">Definir metas</string>
+
+    <string name="goals_title">metas</string>
+    <string name="goals_subtitle">defina metas de consumo de nutrientes</string>
+    <string name="goals_label_protein">Proteínas</string>
+    <string name="goals_save">salvar</string>
+    <string name="goals_unit_kcal">KCAL</string>
+    <string name="goals_unit_g">g</string>
+    <string name="goals_unit_mg">mg</string>
+    <string name="goals_error_invalid">Informe um número válido.</string>
+    <string name="goals_error_negative">As metas não podem ser negativas.</string>
+    <string name="goals_discard_title">Descartar alterações?</string>
+    <string name="goals_discard_message">As alterações nas metas serão perdidas.</string>
+    <string name="goals_discard">descartar</string>
+    <string name="goals_keep_editing">continuar editando</string>
+
+    <string name="meal_add_food">adicionar alimento</string>
+    <string name="meal_nutrients_title">Nutrientes da refeição</string>
+    <string name="meal_save">salvar</string>
+    <string name="meal_empty_items">Nenhum alimento adicionado.</string>
+    <string name="meal_remove_item">Remover alimento</string>
+    <string name="meal_save_no_items">Adicione pelo menos um alimento.</string>
+    <string name="meal_save_failed">Não foi possível salvar a refeição.</string>
+    <string name="meal_not_found">Refeição não encontrada.</string>
+    <string name="meal_discard_title">Descartar alterações?</string>
+    <string name="meal_discard_message">As alterações na refeição serão perdidas.</string>
+    <string name="meal_discard">descartar</string>
+    <string name="meal_keep_editing">continuar editando</string>
+    <string name="meal_delete_title">Excluir refeição?</string>
+    <string name="meal_delete_message">A refeição e seus alimentos serão removidos.</string>
+    <string name="meal_delete_confirm">excluir</string>
+    <string name="cancel">cancelar</string>
+
+    <string name="food_search_hint">buscar</string>
+    <string name="food_create_new">criar novo alimento</string>
+    <string name="food_picker_empty">Nenhum alimento encontrado.</string>
+    <string name="food_picker_no_catalog">Seu catálogo está vazio. Crie o primeiro alimento.</string>
+    <string name="food_quantity_hint">Inserir quantidade</string>
+    <string name="food_quantity_invalid">Informe uma quantidade válida.</string>
+    <string name="add_to_meal">adicionar à refeição</string>
+
+
+    <string name="food_form_name">Nome do alimento</string>
+    <string name="food_form_brand">Marca do alimento</string>
+    <string name="food_form_reference">Quantidade de referência</string>
+    <string name="food_form_create">criar alimento</string>
+    <string name="food_form_save">salvar</string>
+    <string name="food_form_archive">arquivar alimento</string>
+    <string name="food_form_save_failed">Não foi possível salvar o alimento.</string>
+    <string name="food_form_error_name">Informe o nome do alimento.</string>
+    <string name="food_form_error_name_long">O nome deve ter no máximo 80 caracteres.</string>
+    <string name="food_form_error_brand_long">A marca deve ter no máximo 80 caracteres.</string>
+    <string name="food_form_error_reference">Informe uma quantidade de referência maior que zero.</string>
+    <string name="food_form_error_nutrient">Informe valores válidos para os nutrientes.</string>
+    <string name="food_form_error_kcal">Informe as calorias.</string>
+    <string name="food_not_found">Alimento não encontrado.</string>
+    <string name="food_duplicate_title">Alimento já cadastrado</string>
+    <string name="food_duplicate_message">Já existe um alimento com este nome e marca. Salvar mesmo assim?</string>
+    <string name="food_duplicate_confirm">salvar mesmo assim</string>
+    <string name="food_refresh_title">Atualizar refeições?</string>
+    <string name="food_refresh_message">Este alimento é usado em refeições. Atualizar os nutrientes registrados nelas?</string>
+    <string name="food_refresh_confirm">atualizar</string>
+    <string name="food_refresh_decline">não atualizar</string>
+    <string name="food_archive_title">Arquivar alimento?</string>
+    <string name="food_archive_message">O alimento sai da busca e continua no histórico das refeições.</string>
+    <string name="food_archive_confirm">arquivar</string>
+    <string name="food_discard_title">Descartar alterações?</string>
+    <string name="food_discard_message">As alterações no alimento serão perdidas.</string>
+    <string name="food_discard">descartar</string>
+    <string name="food_keep_editing">continuar editando</string>
+    <string name="food_edit">Editar alimento</string>
+
+    <plurals name="food_archive_usage">
+        <item quantity="one">Usado em %1$d refeição.</item>
+        <item quantity="other">Usado em %1$d refeições.</item>
+    </plurals>
+
+    <string name="back">voltar</string>
+    <string name="coming_soon">Em construção</string>
+
+    <string name="database_error_title">Não foi possível abrir seus dados</string>
+    <string name="database_error_message">O banco de dados não pôde ser aberto e nenhum dado foi apagado. Se o problema continuar, restaure um backup do Android e abra o aplicativo novamente.</string>
+    <string name="database_error_retry">tentar novamente</string>
+</resources>

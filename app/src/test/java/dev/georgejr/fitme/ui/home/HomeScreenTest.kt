@@ -33,7 +33,7 @@ class HomeScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `should prompt for goals and show no meals when the day is empty`() {
+    fun `should show no meals when the day is empty`() {
         composeRule.setContent {
             FitMeTheme {
                 HomeScreen(
@@ -45,7 +45,6 @@ class HomeScreenTest {
                     ),
                     onOpenNutrients = {},
                     onNewMeal = {},
-                    onSetGoals = {},
                     onViewMeal = {},
                     onEditMeal = {},
                     onDeleteMeal = {},
@@ -54,7 +53,6 @@ class HomeScreenTest {
         }
 
         composeRule.onAllNodesWithText("0").assertCountEquals(3)
-        composeRule.onNodeWithText("Defina suas metas para acompanhar seu dia.").assertIsDisplayed()
         composeRule.onNodeWithText("Nenhuma refeição registrada hoje.").performScrollTo().assertIsDisplayed()
     }
 
@@ -72,7 +70,6 @@ class HomeScreenTest {
                     ),
                     onOpenNutrients = {},
                     onNewMeal = {},
-                    onSetGoals = {},
                     onViewMeal = {},
                     onEditMeal = {},
                     onDeleteMeal = {},
@@ -82,13 +79,12 @@ class HomeScreenTest {
 
         composeRule.onNodeWithText("Café da manhã").assertIsDisplayed()
         composeRule.onNodeWithText("Arroz; Feijão").assertIsDisplayed()
-        composeRule.onNodeWithText("Calorias: 260 kcal").assertIsDisplayed()
+        composeRule.onNodeWithText("Calorias: 260 kcal").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("260/2.000").assertIsDisplayed()
     }
 
     @Test
-    fun `should keep the goals action reachable after goals are set`() {
-        var goalsClicked = false
+    fun `should not render the removed top bar goals action`() {
         composeRule.setContent {
             FitMeTheme {
                 HomeScreen(
@@ -100,7 +96,6 @@ class HomeScreenTest {
                     ),
                     onOpenNutrients = {},
                     onNewMeal = {},
-                    onSetGoals = { goalsClicked = true },
                     onViewMeal = {},
                     onEditMeal = {},
                     onDeleteMeal = {},
@@ -108,9 +103,8 @@ class HomeScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Defina suas metas para acompanhar seu dia.").assertDoesNotExist()
-        composeRule.onNodeWithText("Definir metas").performClick().assertExists()
-        assertThat(goalsClicked).isTrue()
+        composeRule.onNodeWithText("Definir metas").assertDoesNotExist()
+        composeRule.onNodeWithText("0/2.300").assertIsDisplayed()
     }
 
     @Test
@@ -128,7 +122,6 @@ class HomeScreenTest {
                     ),
                     onOpenNutrients = {},
                     onNewMeal = {},
-                    onSetGoals = {},
                     onViewMeal = {},
                     onEditMeal = {},
                     onDeleteMeal = { deleted = it },
@@ -136,7 +129,7 @@ class HomeScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Excluir refeição").performClick()
+        composeRule.onNodeWithContentDescription("Excluir refeição").performScrollTo().performClick()
         composeRule.onNodeWithText("Excluir refeição?").assertIsDisplayed()
         composeRule.onNodeWithText("excluir").performClick()
 

@@ -4,22 +4,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +30,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.domain.model.Nutrient
+import dev.georgejr.fitme.ui.common.FitMeButton
+import dev.georgejr.fitme.ui.common.FitMeField
+import dev.georgejr.fitme.ui.common.FitMeLabelCell
+import dev.georgejr.fitme.ui.common.FitMeLeftRounded
+import dev.georgejr.fitme.ui.common.FitMeRightRounded
+import dev.georgejr.fitme.ui.common.FitMeScreenHeader
+import dev.georgejr.fitme.ui.common.FitMeSquare
+import dev.georgejr.fitme.ui.common.FitMeUnitCell
+import dev.georgejr.fitme.ui.theme.ErrorRed
+import dev.georgejr.fitme.ui.theme.FitMeType
 
+/**
+ * The goals frame (`16:28`): title, subtitle, short divider and the eight 32 dp rows.
+ *
+ * The frame has no save button and no "voltar"; the system back still leaves the form, with the
+ * discard guard. The save button is the app's addition, drawn with the frame's grey/black style.
+ */
 @Composable
 fun GoalsScreen(
     state: GoalsUiState,
@@ -55,60 +66,41 @@ fun GoalsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = requestBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                )
-            }
-            Text(
-                text = stringResource(R.string.goals_title),
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleLarge,
-            )
-            // Keeps the title centered next to the back button.
-            Column(modifier = Modifier.width(48.dp)) {}
-        }
-
-        Text(
-            text = stringResource(R.string.goals_subtitle),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
+        Spacer(modifier = Modifier.height(16.dp))
+        FitMeScreenHeader(
+            title = stringResource(R.string.goals_title),
+            subtitle = stringResource(R.string.goals_subtitle),
         )
-
-        HorizontalDivider()
+        Spacer(modifier = Modifier.height(32.dp))
 
         Nutrient.entries.forEach { nutrient ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
+                FitMeLabelCell(
                     text = goalLabel(nutrient),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
+                    shape = FitMeLeftRounded,
                 )
-                OutlinedTextField(
+                FitMeField(
                     value = state.values[nutrient].orEmpty(),
                     onValueChange = { onValueChange(nutrient, it) },
-                    modifier = Modifier.width(96.dp),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.width(64.dp),
+                    keyboardType = KeyboardType.Decimal,
+                    textAlign = TextAlign.Center,
+                    shape = FitMeSquare,
                 )
-                Text(
+                FitMeUnitCell(
                     text = goalUnit(nutrient),
-                    modifier = Modifier.width(40.dp),
-                    textAlign = TextAlign.End,
-                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.width(63.dp),
+                    shape = FitMeRightRounded,
                 )
             }
+            Spacer(modifier = Modifier.height(8.dp))
         }
 
         state.error?.let { error ->
@@ -119,17 +111,19 @@ fun GoalsScreen(
                         GoalError.NEGATIVE -> R.string.goals_error_negative
                     },
                 ),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
+                color = ErrorRed,
+                style = FitMeType.label12,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
 
-        Button(
+        Spacer(modifier = Modifier.height(24.dp))
+        FitMeButton(
+            text = stringResource(R.string.goals_save),
             onClick = onSave,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(text = stringResource(R.string.goals_save))
-        }
+            compact = true,
+            filled = true,
+        )
     }
 
     if (showDiscardDialog) {

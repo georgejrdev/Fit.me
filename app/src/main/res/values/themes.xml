@@ -2,6 +2,7 @@
 <resources>
     <style name="Theme.FitMe" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fitme_background</item>
-        <item name="android:statusBarColor">@color/fitme_primary</item>
+        <item name="android:statusBarColor">@color/fitme_top_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

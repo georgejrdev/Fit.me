@@ -93,7 +93,7 @@ class NutrientDetailScreenTest {
         }
 
         composeRule.onNodeWithText("Calorias: 0 kcal").assertIsDisplayed()
-        composeRule.onAllNodesWithText("sem meta").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithContentDescription("sem meta").onFirst().assertExists()
         composeRule.onAllNodesWithContentDescription("dentro da meta").assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription("acima da meta").assertCountEquals(0)
     }

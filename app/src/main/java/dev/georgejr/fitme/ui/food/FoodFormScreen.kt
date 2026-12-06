@@ -2,26 +2,23 @@ package dev.georgejr.fitme.ui.food
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,9 +38,19 @@ import dev.georgejr.fitme.R
 import dev.georgejr.fitme.domain.model.Nutrient
 import dev.georgejr.fitme.domain.model.ReferenceUnit
 import dev.georgejr.fitme.domain.validation.FoodViolation
-import dev.georgejr.fitme.ui.common.BackRow
+import dev.georgejr.fitme.ui.common.BackHeader
+import dev.georgejr.fitme.ui.common.FitMeButton
+import dev.georgejr.fitme.ui.common.FitMeField
+import dev.georgejr.fitme.ui.common.FitMeLabelCell
+import dev.georgejr.fitme.ui.common.FitMeLeftRounded
+import dev.georgejr.fitme.ui.common.FitMeRightRounded
+import dev.georgejr.fitme.ui.common.FitMeSquare
+import dev.georgejr.fitme.ui.common.FitMeUnitCell
 import dev.georgejr.fitme.ui.nutrients.nutrientLabel
 import dev.georgejr.fitme.ui.nutrients.nutrientUnit
+import dev.georgejr.fitme.ui.theme.ErrorRed
+import dev.georgejr.fitme.ui.theme.FitMeType
+import dev.georgejr.fitme.ui.theme.Ink
 
 /**
  * Creates or edits a food (frames `4:383` and `13:20`, R13, R23, R25).
@@ -81,21 +89,21 @@ fun FoodFormScreen(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = Ink)
         }
 
         state.notFound -> Column(
-            modifier = modifier.fillMaxSize().padding(24.dp),
+            modifier = modifier.fillMaxSize().padding(32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.food_not_found),
-                style = MaterialTheme.typography.titleMedium,
+                style = FitMeType.description14,
+                color = Ink,
             )
-            TextButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
-                Text(text = stringResource(R.string.back))
-            }
+            Spacer(modifier = Modifier.height(16.dp))
+            FitMeButton(text = stringResource(R.string.back), onClick = onBack)
         }
 
         else -> FoodForm(
@@ -214,103 +222,114 @@ private fun FoodForm(
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
-    val hasInvalidName = FoodViolation.BLANK_NAME in state.violations ||
-        FoodViolation.NAME_TOO_LONG in state.violations
-    val hasInvalidBrand = FoodViolation.BRAND_TOO_LONG in state.violations
-    val hasInvalidReference = FoodViolation.INVALID_REFERENCE_QUANTITY in state.violations
-    val hasInvalidNutrient = FoodViolation.INVALID_NUTRIENT in state.violations
-
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
     ) {
-        BackRow(onBack = onBack)
-        HorizontalDivider()
+        BackHeader(onBack = onBack)
+        Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
+        FitMeField(
             value = state.name,
             onValueChange = onNameChange,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = hasInvalidName,
-            placeholder = { Text(text = stringResource(R.string.food_form_name)) },
+            placeholder = stringResource(R.string.food_form_name),
         )
+        Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedTextField(
+        FitMeField(
             value = state.brand,
             onValueChange = onBrandChange,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = hasInvalidBrand,
-            placeholder = { Text(text = stringResource(R.string.food_form_brand)) },
+            placeholder = stringResource(R.string.food_form_brand),
         )
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(32.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            OutlinedTextField(
+            FitMeField(
                 value = state.referenceQuantity,
                 onValueChange = onReferenceQuantityChange,
                 modifier = Modifier.weight(1f),
-                singleLine = true,
-                isError = hasInvalidReference,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                placeholder = { Text(text = stringResource(R.string.food_form_reference)) },
+                placeholder = stringResource(R.string.food_form_reference),
+                keyboardType = KeyboardType.Decimal,
+                textAlign = TextAlign.Center,
+                shape = FitMeLeftRounded,
             )
             UnitSelector(unit = state.unit, onUnitChange = onUnitChange)
         }
 
-        HorizontalDivider()
+        Spacer(modifier = Modifier.height(16.dp))
 
         Nutrient.entries.forEach { nutrient ->
-            NutrientField(
-                nutrient = nutrient,
-                text = state.nutrientTexts[nutrient].orEmpty(),
-                isError = hasInvalidNutrient || (nutrient == Nutrient.KCAL && state.missingKcal),
-                onValueChange = { onNutrientChange(nutrient, it) },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().height(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                FitMeLabelCell(
+                    text = nutrientLabel(nutrient),
+                    modifier = Modifier.weight(1f),
+                    shape = FitMeLeftRounded,
+                )
+                FitMeField(
+                    value = state.nutrientTexts[nutrient].orEmpty(),
+                    onValueChange = { onNutrientChange(nutrient, it) },
+                    modifier = Modifier.width(64.dp),
+                    keyboardType = KeyboardType.Decimal,
+                    textAlign = TextAlign.Center,
+                    shape = FitMeSquare,
+                )
+                FitMeUnitCell(
+                    text = unitLabel(nutrient),
+                    modifier = Modifier.width(63.dp),
+                    shape = FitMeRightRounded,
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
 
         errorMessages(state).forEach { message ->
             Text(
                 text = stringResource(message),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
+                color = ErrorRed,
+                style = FitMeType.label12,
+                modifier = Modifier.padding(bottom = 4.dp),
             )
         }
 
         if (state.saveFailed) {
             Text(
                 text = stringResource(R.string.food_form_save_failed),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
+                color = ErrorRed,
+                style = FitMeType.label12,
+                modifier = Modifier.padding(bottom = 4.dp),
             )
         }
 
-        Button(
+        Spacer(modifier = Modifier.height(8.dp))
+        FitMeButton(
+            text = stringResource(
+                if (state.isEditing) R.string.food_form_save else R.string.food_form_create,
+            ),
             onClick = onSave,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        ) {
-            Text(
-                text = stringResource(
-                    if (state.isEditing) R.string.food_form_save else R.string.food_form_create,
-                ),
-            )
-        }
+            compact = true,
+            filled = true,
+        )
 
         if (state.isEditing) {
+            Spacer(modifier = Modifier.height(8.dp))
             TextButton(
                 onClick = onArchive,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = stringResource(R.string.food_form_archive),
-                    color = MaterialTheme.colorScheme.error,
+                    color = ErrorRed,
+                    style = FitMeType.label12,
                 )
             }
         }
@@ -325,12 +344,13 @@ private fun UnitSelector(
     var expanded by remember { mutableStateOf(false) }
 
     Box {
-        OutlinedButton(
-            onClick = { expanded = true },
-            modifier = Modifier.width(96.dp),
-        ) {
-            Text(text = unit.symbol())
-        }
+        FitMeUnitCell(
+            text = unit.symbol(),
+            modifier = Modifier
+                .width(83.dp)
+                .clickable(role = Role.Button) { expanded = true },
+            shape = FitMeRightRounded,
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ReferenceUnit.entries.forEach { option ->
                 DropdownMenuItem(
@@ -346,41 +366,10 @@ private fun UnitSelector(
 }
 
 @Composable
-private fun NutrientField(
-    nutrient: Nutrient,
-    text: String,
-    isError: Boolean,
-    onValueChange: (String) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = nutrientLabel(nutrient),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        OutlinedTextField(
-            value = text,
-            onValueChange = onValueChange,
-            modifier = Modifier.width(104.dp),
-            singleLine = true,
-            isError = isError,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        )
-        Text(
-            text = if (nutrient == Nutrient.KCAL) {
-                stringResource(R.string.goals_unit_kcal)
-            } else {
-                nutrientUnit(nutrient)
-            },
-            modifier = Modifier.width(44.dp),
-            textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+private fun unitLabel(nutrient: Nutrient): String = if (nutrient == Nutrient.KCAL) {
+    stringResource(R.string.goals_unit_kcal)
+} else {
+    nutrientUnit(nutrient)
 }
 
 @StringRes

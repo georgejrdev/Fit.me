@@ -23,6 +23,7 @@
 4. Visual pass — emulator screenshots against the 12 references; fixed Goals header spacing (rows 176.7 → 173.8 dp vs Figma 173), Home see-all gap, BackHeader top padding, meal/food form gaps.
 5. Picker pass — restructured the food card to Figma `20:28`: 286 card + 8 gap + 32 radio, always-visible 23 dp quantity row, inline edit icon, add button below the list.
 6. Evidence — captured Home (empty + card), Goals, nutrients, top banner, meal form, selector open, meal view, picker empty/list/selected/qty, create food, edit food at 1080×2220 / 440 dpi.
+7. Commit — `6b5a88b fix(ui): align spacing and picker with the Figma frames`, after `6beb247`; `make verify` green with 171 tests and a clean tree.
 
 ## Findings and resolutions
 

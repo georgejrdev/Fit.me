@@ -210,6 +210,6 @@
 - Decision: (1) An exceeded nutrient uses `#FF0000` per the layer note and AC-7, although the rendered carb bar is `#E29090`. (2) A nutrient with goal 0 keeps the 16 dp colour strip that frame `4:14` draws, while the row text reads "sem meta" and its state description is "sem meta"; the "progress fill" that AC-27 forbids is not rendered. (3) A bottom-tab tap while a form is dirty discards the draft without the `Descartar alterações?` dialog; the system back and the `voltar` arrow keep the guard.
 - Rationale: (1) AC-7 is explicit and the layer note agrees; the rendered carb colour is the outlier. (2) The file is the user's stated visual source and shows the strip; AC-27's intent is to avoid a misleading progress fill and a divide-by-zero, both satisfied. (3) Guarding tab taps would require intercepting the `Scaffold` bar on every form and was out of the approved scope; recording it is honest.
 - Alternatives considered: (1) use the file's carb colour — contradicts AC-7; (2) hide the strip — matches a literal reading of AC-27 but breaks the file's look; (3) block tab navigation while dirty — a larger navigation change not requested.
-- Open item: AC-27's "no bar" wording should be reviewed by the user; if it means the colour strip, the strip must be hidden and D-19 updated.
+- Resolution (user, 2026-12-05): Figma wins — the strip stays and AC-27 now reads "no progress fill", recorded in the SPEC change log.
 - Evidence: emulator screenshots of the red over-goal bar and of the "sem meta" rows; the banner and stars match frame `16:456`/`4:14`.
 

@@ -623,3 +623,9 @@ lifecycle round would repeat those decisions without adding a new branch.
   by the implementation, which is outside this kickoff's write scope.
 - Auto Backup runs on the user's Google account; the project operates no server and holds no data.
 - The `java` instruction module was removed by the user on 2026-12-04; it imposes nothing.
+
+## Post-approval decisions
+
+- 2026-12-05 — AC-27: the user chose literal Figma fidelity. A nutrient with goal 0 keeps the
+  16 dp colour strip drawn in frame `4:14`; AC-27 is read as "no progress fill" and was updated in
+  the SPEC. "sem meta" stays in the row text and semantics.

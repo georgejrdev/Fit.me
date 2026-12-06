@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
 
       - name: Set up JDK
+        # Temurin is the distribution the hosted runners pre-cache; the version
+        # comes from .java-version (21). Any certified JDK 21 builds the app.
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -54,6 +56,9 @@ jobs:
 
       - name: Run unit tests
         run: make test
+
+      - name: Verify coverage
+        run: make coverage
 
       - name: Build the debug APK
         run: make build

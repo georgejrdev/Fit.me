@@ -25,6 +25,7 @@
 6. Evidence — captured Home (empty + card), Goals, nutrients, top banner, meal form, selector open, meal view, picker empty/list/selected/qty, create food, edit food at 1080×2220 / 440 dpi.
 7. Commit — `6b5a88b fix(ui): align spacing and picker with the Figma frames`, after `6beb247`; `make verify` green with 171 tests and a clean tree.
 8. CI — ran the whole GitHub workflow locally with `act` 0.2.99 (medium image, host SDK mounted, local artifact server): exit 0, lint/tests/build/upload all green, `app-debug.zip` 14 MB. The step label "Set up JDK 17" was renamed to "Set up JDK" because it reads `.java-version` (21). Procedure in `docs/ci.md`; the GitHub-hosted run is still pending.
+9. CI gate + local mirror — added the missing `Verify coverage` step (`make coverage`) between tests and the APK build, so the workflow now matches `make verify`. Added `scripts/ci-local.sh` and `make ci-local`: one command that checks the prerequisites, mounts the host SDK read-only, keeps Gradle in a named volume, runs the `Verify` job and cleans the per-run volumes. First full run: 4m15, every step green including coverage, artifact 14 MB, no container or job volume left behind.
 
 ## Findings and resolutions
 
@@ -39,5 +40,6 @@
 ## Verification
 
 - `make verify` → `spotlessCheck`, `lintDebug`, `testDebugUnitTest`, `verifyCoverage` (`domain`/`data` green), `assembleDebug` all pass.
+- `make ci-local` → the `Verify` job under `act` 0.2.99: 4m15, every step green (`Lint`, `Run unit tests`, `Verify coverage`, `Build the debug APK`, `Upload the debug APK`), `app-debug.zip` 14 MB, no leftover container or job volume.
 - Pixel checks (dp, Figma → app): Goals divider 124 → 124.7, first row 173 → 173.8, pitch 40; BackHeader screens consistently −8.7 (status bar 24 vs topbar 32).
 - Emulator: Home/Card, Goals, nutrients, banner, meal form, meal view, picker, create/edit food all render without crash.

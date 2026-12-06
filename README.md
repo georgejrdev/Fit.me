@@ -40,7 +40,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## CI
 
-The GitHub Actions workflow lives in `.github/workflows/ci.yml`. To run the same job locally with `act`, see [docs/ci.md](docs/ci.md).
+The GitHub Actions workflow lives in `.github/workflows/ci.yml`. `make verify` is the local
+acceptance command; `make ci-local` replays the whole workflow with `act`. Prerequisites, flags
+and storage cost are in [docs/ci.md](docs/ci.md).
 
 ## License
 

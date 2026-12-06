@@ -40,10 +40,10 @@
 - Date: 2026-12-04
 - Status: active
 - Context: SPEC D55 requires GitHub Actions with lint, unit tests and `assembleDebug`, while device tests stay local. Lint, tests and the debug build share the same runner, JDK and SDK packages.
-- Decision: A single `Verify` job in `.github/workflows/ci.yml` runs `make lint`, `make test` and `make build` in that order and uploads the debug APK as the `app-debug` artifact.
-- Rationale: Splitting the checks into three jobs would download the Android SDK three times and run the slow build in parallel with a lint that may fail in seconds. One job keeps a single SDK install, fails fast in step order, and still exposes one stable required check for branch protection.
+- Decision: A single `Verify` job in `.github/workflows/ci.yml` runs `make lint`, `make test`, `make coverage` and `make build` in that order and uploads the debug APK as the `app-debug` artifact.
+- Rationale: Splitting the checks into three jobs would download the Android SDK three times and run the slow build in parallel with a lint that may fail in seconds. One job keeps a single SDK install, fails fast in step order, and still exposes one stable required check for branch protection. The coverage gate runs between tests and the APK build because a missing threshold should fail before packaging.
 - Alternatives considered: Three jobs named `Lint`, `Test` and `Build` — rejected for the triple SDK download and wasted parallel work; a build matrix — there is no second environment to cover; inline Gradle commands — rejected because CI must call the project's own Makefile targets.
-- Evidence (2026-12-06): the whole job is green under `act` 0.2.99 with the medium image, the host SDK mounted read-only, and act's local artifact server (`app-debug.zip` 14 MB). The procedure is in `docs/ci.md`. The GitHub-hosted run remains pending because the repository has no remote.
+- Evidence (2026-12-06): the whole job is green under `act` 0.2.99 with the medium image, the host SDK mounted read-only, and act's local artifact server (`app-debug.zip` 14 MB). The procedure is in `docs/ci.md`. The GitHub-hosted run remains pending because the repository has no remote. The JDK step names Temurin because the hosted runner images pre-cache that distribution (a cache hit instead of a download) and the action requires an explicit vendor; the version still comes from `.java-version`.
 
 ### D-05 — Transitive exported components stay, guarded by manifest review
 
@@ -213,4 +213,14 @@
 - Alternatives considered: (1) use the file's carb colour — contradicts AC-7; (2) hide the strip — matches a literal reading of AC-27 but breaks the file's look; (3) block tab navigation while dirty — a larger navigation change not requested.
 - Resolution (user, 2026-12-05): Figma wins — the strip stays and AC-27 now reads "no progress fill", recorded in the SPEC change log.
 - Evidence: emulator screenshots of the red over-goal bar and of the "sem meta" rows; the banner and stars match frame `16:456`/`4:14`.
+
+### D-20 — `act` mirrors the CI job locally, as an optional pre-flight
+
+- Date: 2026-12-06
+- Status: active
+- Context: The repository has no remote yet, so a broken workflow would only surface on the first hosted run. The project rules also require every CI check to be reachable through one documented local command.
+- Decision: `make ci-local` runs `scripts/ci-local.sh`, which replays the `Verify` job with `act` on the medium `catthehacker/ubuntu:act-latest` image, with the host Android SDK mounted read-only, a writable licences overlay, and a named volume for `GRADLE_USER_HOME`. It is recommended before a push and remains optional: `make verify` is the acceptance command and GitHub Actions is the authoritative gate.
+- Rationale: One command keeps the workflow and the local run in sync, and the script fails with a clear message when a dependency is missing. Mounting the host SDK avoids duplicating a 5.7 GB SDK inside the image; the named Gradle volume keeps later runs incremental. Making it mandatory would impose Docker, 4–5 GB of extra storage and amd64 emulation on Apple Silicon for no gain over `make verify`.
+- Alternatives considered: The full runner image (17 GB download, 53 GB on disk) — disproportionate; a fixed `.actrc` with the SDK path — the path is machine-specific; git hooks — they slow every commit and are hard to bypass; documenting only the raw `act` command — it drifts from the workflow and leaves per-run volumes behind.
+- Evidence: `make ci-local` green on 2026-12-06 with `act` 0.2.99, including `Verify coverage`; artifact `app-debug.zip` (14 MB). Dependency sizes, per-OS installation and storage cost are in `docs/ci.md`.
 

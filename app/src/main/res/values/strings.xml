@@ -128,4 +128,8 @@
 
     <string name="back">voltar</string>
     <string name="coming_soon">Em construção</string>
+
+    <string name="database_error_title">Não foi possível abrir seus dados</string>
+    <string name="database_error_message">O banco de dados não pôde ser aberto e nenhum dado foi apagado. Se o problema continuar, restaure um backup do Android e abra o aplicativo novamente.</string>
+    <string name="database_error_retry">tentar novamente</string>
 </resources>

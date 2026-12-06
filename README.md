@@ -37,12 +37,23 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [Installation](docs/human_guide/en/installation.md)
 - [Usage](docs/human_guide/en/usage.md)
 - [Design decisions](docs/design/DESIGN.md)
+- [Release process](docs/release.md)
 
 ## CI
 
 The GitHub Actions workflow lives in `.github/workflows/ci.yml`. `make verify` is the local
 acceptance command; `make ci-local` replays the whole workflow with `act`. Prerequisites, flags
 and storage cost are in [docs/ci.md](docs/ci.md).
+
+## Releases
+
+Installable releases are published on the [Releases page](https://github.com/georgejrdev/Fit.me/releases)
+as `fitme-X.Y.Z.apk` with a `.sha256` checksum. They are signed with a dedicated key, so each one
+installs over the previous version and keeps the data.
+
+The version lives in `version.properties`; pushing an annotated `vX.Y.Z` tag builds and publishes
+the APK. The keystore, the four repository secrets and the tag procedure are documented in
+[docs/release.md](docs/release.md).
 
 ## License
 

@@ -25,3 +25,24 @@ To run one part alone, use `make lint`, `make test` or `make build`. `make forma
 4. Open Fit.me from the launcher.
 
 Android 8.0 (API 26) is the minimum supported version.
+
+## Install a release APK
+
+The [Releases page](https://github.com/georgejrdev/Fit.me/releases) has the installable APK for each
+version, with no Android Studio and no build step.
+
+1. Download `fitme-X.Y.Z.apk` and `fitme-X.Y.Z.apk.sha256` from the release.
+2. Optionally check the download. In the folder with both files:
+   `sha256sum -c fitme-X.Y.Z.apk.sha256` must print `OK`.
+3. Open the APK on the device and allow the browser or file manager to install unknown apps when
+   Android asks.
+4. Confirm the install. If Fit.me is already installed, the new version replaces it and keeps the
+   meals and goals.
+
+Releases are signed with the same key, and each has a higher `versionCode`, so an update installs
+over the previous APK. Going back to an older release is not an update: Android refuses a lower
+`versionCode`, so a downgrade needs an uninstall, which deletes the data unless an Android backup
+restores it.
+
+The build instructions above are for development; use a release APK on a phone that should keep
+your data.

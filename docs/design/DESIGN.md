@@ -43,6 +43,7 @@
 - Decision: A single `Verify` job in `.github/workflows/ci.yml` runs `make lint`, `make test` and `make build` in that order and uploads the debug APK as the `app-debug` artifact.
 - Rationale: Splitting the checks into three jobs would download the Android SDK three times and run the slow build in parallel with a lint that may fail in seconds. One job keeps a single SDK install, fails fast in step order, and still exposes one stable required check for branch protection.
 - Alternatives considered: Three jobs named `Lint`, `Test` and `Build` — rejected for the triple SDK download and wasted parallel work; a build matrix — there is no second environment to cover; inline Gradle commands — rejected because CI must call the project's own Makefile targets.
+- Evidence (2026-12-06): the whole job is green under `act` 0.2.99 with the medium image, the host SDK mounted read-only, and act's local artifact server (`app-debug.zip` 14 MB). The procedure is in `docs/ci.md`. The GitHub-hosted run remains pending because the repository has no remote.
 
 ### D-05 — Transitive exported components stay, guarded by manifest review
 

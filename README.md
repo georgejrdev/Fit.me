@@ -38,6 +38,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - [Usage](docs/human_guide/en/usage.md)
 - [Design decisions](docs/design/DESIGN.md)
 
+## CI
+
+The GitHub Actions workflow lives in `.github/workflows/ci.yml`. To run the same job locally with `act`, see [docs/ci.md](docs/ci.md).
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 or later. See [LICENSE](LICENSE).

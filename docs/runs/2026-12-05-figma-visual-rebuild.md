@@ -24,6 +24,7 @@
 5. Picker pass — restructured the food card to Figma `20:28`: 286 card + 8 gap + 32 radio, always-visible 23 dp quantity row, inline edit icon, add button below the list.
 6. Evidence — captured Home (empty + card), Goals, nutrients, top banner, meal form, selector open, meal view, picker empty/list/selected/qty, create food, edit food at 1080×2220 / 440 dpi.
 7. Commit — `6b5a88b fix(ui): align spacing and picker with the Figma frames`, after `6beb247`; `make verify` green with 171 tests and a clean tree.
+8. CI — ran the whole GitHub workflow locally with `act` 0.2.99 (medium image, host SDK mounted, local artifact server): exit 0, lint/tests/build/upload all green, `app-debug.zip` 14 MB. The step label "Set up JDK 17" was renamed to "Set up JDK" because it reads `.java-version` (21). Procedure in `docs/ci.md`; the GitHub-hosted run is still pending.
 
 ## Findings and resolutions
 

@@ -6,7 +6,7 @@ Fit.me is an offline Android app to log meals and track daily intake against per
 
 ## Stack
 
-- Kotlin with Jetpack Compose and Material 3
+- Kotlin with Jetpack Compose (Material 3 components) and a custom Figma theme (Source Serif 4, monochrome)
 - MVVM with a manual `AppContainer` in a single `:app` module
 - Room (SQLite) with KSP for persistence
 - Gradle 9.8.1, AGP 9.4.1, JDK 21

@@ -73,7 +73,7 @@ fun GoalsScreen(
             title = stringResource(R.string.goals_title),
             subtitle = stringResource(R.string.goals_subtitle),
         )
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(48.dp))
 
         Nutrient.entries.forEach { nutrient ->
             Row(

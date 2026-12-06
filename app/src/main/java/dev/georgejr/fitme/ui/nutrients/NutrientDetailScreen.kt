@@ -95,16 +95,14 @@ fun NutrientDetailScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                DayCounters(
-                    consumed = state.consumed,
-                    goal = state.goal,
-                    pinned = state.pinned,
-                )
-            }
-            item {
                 Column {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    DayCounters(
+                        consumed = state.consumed,
+                        goal = state.goal,
+                        pinned = state.pinned,
+                    )
                     BackHeader(onBack = onBack)
+                    Spacer(modifier = Modifier.height(14.dp))
                 }
             }
             items(items = progress, key = { it.nutrient.name }) { item ->

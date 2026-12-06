@@ -21,10 +21,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +63,7 @@ import dev.georgejr.fitme.ui.format.formatNumber
 import dev.georgejr.fitme.ui.theme.ErrorRed
 import dev.georgejr.fitme.ui.theme.FitMeType
 import dev.georgejr.fitme.ui.theme.Ink
+import dev.georgejr.fitme.ui.theme.Panel
 import dev.georgejr.fitme.ui.theme.Paper
 
 /**
@@ -183,16 +189,16 @@ private fun MealForm(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 13.dp, bottom = 24.dp),
     ) {
         BackHeader(onBack = onBack)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
         MealTypeSelector(type = state.type, onTypeChange = onTypeChange)
         Spacer(modifier = Modifier.height(16.dp))
         FitMeButton(text = stringResource(R.string.meal_add_food), onClick = onAddFood)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ShortDivider() }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(60.dp))
 
         if (state.items.isEmpty()) {
             Text(
@@ -209,9 +215,9 @@ private fun MealForm(
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(48.dp))
         FitMeSectionTitle(text = stringResource(R.string.meal_nutrients_title))
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
         NutrientSummary(totals = state.totals)
 
         state.saveError?.let { error ->
@@ -337,16 +343,17 @@ private fun FoodPicker(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 13.dp, bottom = 24.dp),
     ) {
         BackHeader(onBack = onBack)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         FitMeField(
             value = picker.query,
             onValueChange = onQueryChange,
             placeholder = stringResource(R.string.food_search_hint),
             textAlign = TextAlign.Center,
+            textStyle = FitMeType.button16,
         )
         Spacer(modifier = Modifier.height(8.dp))
         FitMeButton(
@@ -354,7 +361,7 @@ private fun FoodPicker(
             onClick = onCreateFood,
             compact = true,
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -378,17 +385,45 @@ private fun FoodPicker(
                 }
             }
             items(items = state.visibleFoods, key = { it.id }) { food ->
-                FoodPickerCard(
-                    food = food,
-                    expanded = picker.expandedFoodId == food.id,
-                    quantityText = picker.quantityText,
-                    quantityError = picker.quantityError,
-                    canAdd = state.canAddSelected,
-                    onClick = { onFoodClick(food.id) },
-                    onEdit = { onEditFood(food.id) },
-                    onQuantityChange = onQuantityChange,
-                    onAdd = onAddSelected,
-                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    FoodPickerCard(
+                        food = food,
+                        expanded = picker.expandedFoodId == food.id,
+                        quantityText = picker.quantityText,
+                        onClick = { onFoodClick(food.id) },
+                        onEdit = { onEditFood(food.id) },
+                        onQuantityChange = onQuantityChange,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    SelectionCircle(
+                        selected = picker.expandedFoodId == food.id,
+                        onClick = { onFoodClick(food.id) },
+                    )
+                }
+            }
+            if (picker.expandedFoodId != null) {
+                if (picker.quantityError) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.food_quantity_invalid),
+                            modifier = Modifier.padding(top = 8.dp),
+                            color = ErrorRed,
+                            style = FitMeType.caption10,
+                        )
+                    }
+                }
+                item {
+                    Column {
+                        Spacer(modifier = Modifier.height(32.dp))
+                        FitMeButton(
+                            text = stringResource(R.string.add_to_meal),
+                            onClick = onAddSelected,
+                            enabled = state.canAddSelected,
+                            compact = true,
+                        )
+                    }
+                }
             }
         }
     }
@@ -399,82 +434,81 @@ private fun FoodPickerCard(
     food: Food,
     expanded: Boolean,
     quantityText: String,
-    quantityError: Boolean,
-    canAdd: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onQuantityChange: (String) -> Unit,
-    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
+            .height(70.dp)
             .clip(FitMeShape)
             .border(BorderStroke(1.dp, Ink), FitMeShape)
-            .background(if (expanded) androidx.compose.ui.graphics.Color(0xFFEBEBEB) else Paper)
+            .background(if (expanded) Panel else Paper)
             .clickable(enabled = !expanded, role = Role.Button, onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 8.dp),
+            modifier = Modifier.fillMaxWidth().height(46.dp).padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = food.name, style = FitMeType.label12, color = Ink)
                 Text(
-                    text = listOfNotNull(
-                        food.brand,
-                        "${formatNumber(food.referenceQuantity, maxFractionDigits = 1)} ${food.unit.symbol()}",
-                    ).joinToString(" · "),
+                    text = food.brand ?: "${formatNumber(food.referenceQuantity, maxFractionDigits = 1)} ${food.unit.symbol()}",
                     style = FitMeType.caption10,
                     color = Ink,
                 )
             }
-            FitMeIconAction(
-                icon = painterResource(R.drawable.ic_edit),
-                contentDescription = stringResource(R.string.food_edit),
-                onClick = onEdit,
-            )
-            SelectionCircle(selected = expanded, onClick = onClick)
-        }
-
-        if (expanded) {
-            HorizontalDivider(color = Ink, thickness = 1.dp)
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(46.dp)
+                    .clickable(role = Role.Button, onClick = onEdit),
+                contentAlignment = Alignment.Center,
             ) {
-                FitMeField(
+                Icon(
+                    painter = painterResource(R.drawable.ic_edit),
+                    contentDescription = stringResource(R.string.food_edit),
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        HorizontalDivider(color = Ink, thickness = 1.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().height(23.dp).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (expanded) {
+                BasicTextField(
                     value = quantityText,
                     onValueChange = onQuantityChange,
                     modifier = Modifier.weight(1f),
-                    placeholder = stringResource(R.string.food_quantity_hint),
-                    keyboardType = KeyboardType.Decimal,
-                    textAlign = TextAlign.Center,
-                    shape = FitMeSquare,
+                    singleLine = true,
+                    textStyle = FitMeType.label12.copy(color = Ink),
+                    cursorBrush = SolidColor(Ink),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    decorationBox = { innerTextField ->
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                            if (quantityText.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.food_quantity_hint),
+                                    style = FitMeType.caption10,
+                                    color = Ink,
+                                )
+                            }
+                            innerTextField()
+                        }
+                    },
                 )
-                FitMeUnitCell(
-                    text = food.unit.symbol(),
-                    modifier = Modifier.width(63.dp),
-                    shape = FitMeRightRounded,
-                )
-            }
-            if (quantityError) {
+                Text(text = food.unit.symbol(), style = FitMeType.label12, color = Ink)
+            } else {
                 Text(
-                    text = stringResource(R.string.food_quantity_invalid),
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    color = ErrorRed,
+                    text = stringResource(R.string.food_quantity_hint),
                     style = FitMeType.caption10,
+                    color = Ink,
                 )
             }
-            FitMeButton(
-                text = stringResource(R.string.add_to_meal),
-                onClick = onAdd,
-                enabled = canAdd,
-                compact = true,
-                filled = true,
-                modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            )
         }
     }
 }
@@ -486,7 +520,7 @@ private fun SelectionCircle(
 ) {
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(32.dp)
             .clickable(role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -498,7 +532,7 @@ private fun SelectionCircle(
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(Ink))
+                Box(modifier = Modifier.size(26.dp).clip(CircleShape).background(Ink))
             }
         }
     }

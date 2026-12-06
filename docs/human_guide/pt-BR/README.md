@@ -13,7 +13,7 @@ O Fit.me é um aplicativo Android offline para registrar refeições e acompanha
 
 ## Stack
 
-- Kotlin com Jetpack Compose e Material 3
+- Kotlin com Jetpack Compose (componentes Material 3) e um tema próprio do Figma (Source Serif 4, monocromático)
 - MVVM com um `AppContainer` manual em um único módulo `:app`
 - Room (SQLite) com KSP para persistência
 - Gradle 9.8.1, AGP 9.4.1, JDK 21

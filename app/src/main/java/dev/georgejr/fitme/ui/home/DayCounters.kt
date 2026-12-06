@@ -48,8 +48,7 @@ fun DayCounters(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(128.dp)
-            .padding(horizontal = 3.dp),
+            .height(128.dp),
     ) {
         PinnedCounter(
             nutrient = pinned.getOrNull(0),

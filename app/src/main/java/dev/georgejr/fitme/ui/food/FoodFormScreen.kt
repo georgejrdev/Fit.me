@@ -226,10 +226,10 @@ private fun FoodForm(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 13.dp, bottom = 24.dp),
     ) {
         BackHeader(onBack = onBack)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         FitMeField(
             value = state.name,
@@ -310,7 +310,7 @@ private fun FoodForm(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(32.dp))
         FitMeButton(
             text = stringResource(
                 if (state.isEditing) R.string.food_form_save else R.string.food_form_create,

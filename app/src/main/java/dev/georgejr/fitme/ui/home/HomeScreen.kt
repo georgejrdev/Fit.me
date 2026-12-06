@@ -151,7 +151,7 @@ private fun Header(
             goal = state.goal,
             pinned = state.pinned,
         )
-        Spacer(modifier = Modifier.height(11.dp))
+        Spacer(modifier = Modifier.height(19.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()

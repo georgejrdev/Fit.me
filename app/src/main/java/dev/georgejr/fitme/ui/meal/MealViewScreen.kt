@@ -41,10 +41,10 @@ fun MealViewScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 25.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 13.dp, bottom = 24.dp),
     ) {
         BackHeader(onBack = onBack)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         when {
             state.loading -> Box(

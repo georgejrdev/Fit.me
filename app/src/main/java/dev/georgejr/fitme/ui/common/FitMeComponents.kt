@@ -104,6 +104,7 @@ fun FitMeField(
     keyboardType: KeyboardType = KeyboardType.Text,
     textAlign: TextAlign = TextAlign.Start,
     shape: RoundedCornerShape = FitMeShape,
+    textStyle: androidx.compose.ui.text.TextStyle = FitMeType.label12,
 ) {
     Box(
         modifier = modifier
@@ -116,7 +117,7 @@ fun FitMeField(
         if (value.isEmpty() && placeholder != null) {
             Text(
                 text = placeholder,
-                style = FitMeType.label12,
+                style = textStyle,
                 color = Ink,
                 textAlign = textAlign,
                 modifier = Modifier.fillMaxWidth(),
@@ -127,7 +128,7 @@ fun FitMeField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().height(30.dp),
             singleLine = true,
-            textStyle = FitMeType.label12.copy(color = Ink, textAlign = textAlign),
+            textStyle = textStyle.copy(color = Ink, textAlign = textAlign),
             cursorBrush = SolidColor(Ink),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             decorationBox = { innerTextField ->
@@ -242,7 +243,7 @@ fun FitMeScreenHeader(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(text = title, style = FitMeType.title16, color = Ink, textAlign = TextAlign.Center)
         if (subtitle != null) {

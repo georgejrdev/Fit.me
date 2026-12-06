@@ -12,15 +12,25 @@ import dev.georgejr.fitme.domain.model.Nutrients
 import dev.georgejr.fitme.domain.model.Preferences
 import dev.georgejr.fitme.domain.nutrition.NutritionCalculator
 import dev.georgejr.fitme.domain.nutrition.ProgressCalculator
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /** The whole Home screen reads from one immutable snapshot of today. */
 data class HomeUiState(
@@ -40,38 +50,65 @@ data class HomeUiState(
 /**
  * Home reads the current day from the repositories.
  *
- * [today] is a parameter so tests can pin the clock (SPEC D36).
+ * [today] is a parameter so tests can pin the clock. [midnightTicker] lets a test replace the
+ * production "wait until local midnight" flow, which would otherwise loop for a whole day.
+ *
+ * SPEC D36: the day is re-read on resume (see the navigation host) and at local midnight, so a
+ * process left open overnight never shows yesterday's totals.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val mealRepository: MealRepository,
     goalRepository: GoalRepository,
     private val preferenceRepository: PreferenceRepository,
-    today: () -> LocalDate = { LocalDate.now() },
+    private val today: () -> LocalDate = { LocalDate.now() },
+    midnightTicker: Flow<Unit> = midnightTickerFlow(),
 ) : ViewModel() {
-    private val date: LocalDate = today()
+    private val date = MutableStateFlow(today())
+
+    /** The local date Home is currently showing; exposed for the refresh test. */
+    val shownDate: StateFlow<LocalDate> = date.asStateFlow()
 
     private val _pinLimit = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits when a third nutrient is attempted (AC-3); the screen turns it into a snackbar. */
     val pinLimit: SharedFlow<Unit> = _pinLimit.asSharedFlow()
 
-    val state: StateFlow<HomeUiState> = combine(
-        mealRepository.observeDay(date),
-        goalRepository.observeGoals(),
-        preferenceRepository.observe(),
-    ) { meals, goals, preferences ->
-        HomeUiState(
-            date = date,
-            meals = meals,
-            consumed = NutritionCalculator.dayTotal(meals),
-            goal = goals.applicableOn(date)?.nutrients,
-            pinned = preferences.pinned,
+    val state: StateFlow<HomeUiState> = date
+        .flatMapLatest { day ->
+            combine(
+                mealRepository.observeDay(day),
+                goalRepository.observeGoals(),
+                preferenceRepository.observe(),
+            ) { meals, goals, preferences ->
+                HomeUiState(
+                    date = day,
+                    meals = meals,
+                    consumed = NutritionCalculator.dayTotal(meals),
+                    goal = goals.applicableOn(day)?.nutrients,
+                    pinned = preferences.pinned,
+                )
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = HomeUiState(date = date.value),
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = HomeUiState(date = date),
-    )
+
+    init {
+        viewModelScope.launch {
+            midnightTicker.collect { refreshDate() }
+        }
+    }
+
+    /** Re-reads the local date; called on resume and when the midnight ticker fires (SPEC D36). */
+    fun refreshDate() {
+        val current = today()
+        if (current != date.value) {
+            date.value = current
+        }
+    }
 
     /** Deletes a meal after the confirmation dialog (R28); the day flow updates the totals (AC-5). */
     fun deleteMeal(mealId: Long) {
@@ -97,6 +134,17 @@ class HomeViewModel(
                 }
             }
         }
+    }
+}
+
+/** Emits once just after each local midnight for as long as the process lives. */
+private fun midnightTickerFlow(): Flow<Unit> = flow {
+    while (true) {
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
+        delay(Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L))
+        emit(Unit)
     }
 }
 

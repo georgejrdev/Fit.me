@@ -33,6 +33,7 @@ import dev.georgejr.fitme.R
 import dev.georgejr.fitme.core.AppContainer
 import dev.georgejr.fitme.ui.common.FitMeBottomBar
 import dev.georgejr.fitme.ui.common.FitMeTab
+import dev.georgejr.fitme.ui.common.FitMeTopBar
 import dev.georgejr.fitme.ui.food.FoodFormScreen
 import dev.georgejr.fitme.ui.food.FoodFormViewModel
 import dev.georgejr.fitme.ui.goals.GoalsScreen
@@ -78,6 +79,7 @@ fun FitMeNavHost(
         modifier = modifier.fillMaxSize(),
         containerColor = Paper,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = { FitMeTopBar() },
         bottomBar = {
             FitMeBottomBar(
                 current = currentTab,

@@ -37,7 +37,7 @@ class MealViewScreenTest {
         }
 
         composeRule.onNodeWithText("Arroz; Feijão;").assertIsDisplayed()
-        composeRule.onNodeWithText("Calorias: 260 kcal").assertIsDisplayed()
+        composeRule.onNodeWithText("Calorias: 260 KCAL").assertIsDisplayed()
         composeRule.onNodeWithText("Proteína: 8,8 g").assertExists()
     }
 

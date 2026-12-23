@@ -35,7 +35,7 @@ class GoalsScreenTest {
         }
 
         composeRule.onNodeWithText("metas").assertIsDisplayed()
-        composeRule.onNodeWithText("Proteínas").assertIsDisplayed()
+        composeRule.onNodeWithText("Proteína").assertIsDisplayed()
         composeRule.onNodeWithText("KCAL").assertIsDisplayed()
         composeRule.onNodeWithText("mg").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("salvar").performScrollTo().assertIsDisplayed()

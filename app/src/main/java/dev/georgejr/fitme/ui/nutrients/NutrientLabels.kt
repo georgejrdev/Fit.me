@@ -33,9 +33,9 @@ fun nutrientShortLabel(nutrient: Nutrient): String = when (nutrient) {
     Nutrient.SODIUM -> stringResource(R.string.nutrient_short_sodium)
 }
 
-/** Canonical unit of [nutrient]: kcal, g or mg. */
+/** Canonical unit of [nutrient]: KCAL, g or mg. */
 fun nutrientUnit(nutrient: Nutrient): String = when (nutrient) {
-    Nutrient.KCAL -> "kcal"
+    Nutrient.KCAL -> "KCAL"
     Nutrient.SODIUM -> "mg"
     else -> "g"
 }

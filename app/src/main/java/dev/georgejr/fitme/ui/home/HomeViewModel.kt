@@ -71,7 +71,7 @@ class HomeViewModel(
 
     private val _pinLimit = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Emits when a third nutrient is attempted (AC-3); the screen turns it into a snackbar. */
+    /** Emits when a third nutrient is attempted (AC-3); the screen turns it into a dialog. */
     val pinLimit: SharedFlow<Unit> = _pinLimit.asSharedFlow()
 
     val state: StateFlow<HomeUiState> = date

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.ui.common.FitMeButton
+import dev.georgejr.fitme.ui.common.FitMeTopBar
 import dev.georgejr.fitme.ui.theme.FitMeType
 import dev.georgejr.fitme.ui.theme.Ink
 import dev.georgejr.fitme.ui.theme.Paper
@@ -39,27 +40,32 @@ fun DatabaseErrorScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().background(Paper).padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxSize().background(Paper),
     ) {
-        Text(
-            text = stringResource(R.string.database_error_title),
-            style = FitMeType.title16,
-            color = Ink,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.database_error_message),
-            style = FitMeType.description14,
-            color = Ink,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        FitMeButton(
-            text = stringResource(R.string.database_error_retry),
-            onClick = onRetry,
-        )
+        FitMeTopBar()
+        Column(
+            modifier = Modifier.fillMaxSize().padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.database_error_title),
+                style = FitMeType.title16,
+                color = Ink,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.database_error_message),
+                style = FitMeType.description14,
+                color = Ink,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            FitMeButton(
+                text = stringResource(R.string.database_error_retry),
+                onClick = onRetry,
+            )
+        }
     }
 }

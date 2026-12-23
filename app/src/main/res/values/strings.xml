@@ -4,6 +4,9 @@
 
     <string name="nav_home">Início</string>
     <string name="nav_goals">Metas</string>
+    <string name="nav_calorias">calorias</string>
+    <string name="nav_exercicios">exercícios</string>
+    <string name="ok">ok</string>
 
     <string name="home_see_all">clique aqui para ver tudo</string>
     <string name="home_new_meal">registrar uma nova refeição</string>
@@ -15,6 +18,10 @@
     <string name="meal_lunch">Almoço</string>
     <string name="meal_dinner">Janta</string>
     <string name="meal_other">Outros</string>
+    <string name="meal_selector_breakfast">café da manhã</string>
+    <string name="meal_selector_lunch">almoço</string>
+    <string name="meal_selector_dinner">janta</string>
+    <string name="meal_selector_other">outros</string>
     <string name="meal_calories_format">Calorias: %1$s kcal</string>
 
     <string name="action_view_meal">Ver informações nutricionais</string>
@@ -23,7 +30,7 @@
 
     <string name="nutrient_kcal">Calorias</string>
     <string name="nutrient_protein">Proteína</string>
-    <string name="nutrient_carbs">Carboidratos</string>
+    <string name="nutrient_carbs">Carboidrato</string>
     <string name="nutrient_fat_total">Gordura total</string>
     <string name="nutrient_fat_saturated">Gordura saturada</string>
     <string name="nutrient_fat_poly">Gordura poliinsaturada</string>
@@ -45,7 +52,7 @@
     <string name="nutrient_within_goal">dentro da meta</string>
     <string name="nutrient_pin">fixar nos contadores</string>
     <string name="nutrient_unpin">remover dos contadores</string>
-    <string name="nutrient_pin_limit">Só é possível marcar dois nutrientes para serem exibidos nos widgets</string>
+    <string name="nutrient_pin_limit">O máximo de nutrientes marcados com estrela são dois</string>
     <string name="nutrient_no_goal">sem meta</string>
 
     <string name="goals_prompt">Defina suas metas para acompanhar seu dia.</string>
@@ -53,7 +60,7 @@
 
     <string name="goals_title">metas</string>
     <string name="goals_subtitle">defina metas de consumo de nutrientes</string>
-    <string name="goals_label_protein">Proteínas</string>
+    <string name="goals_label_protein">Proteína</string>
     <string name="goals_save">salvar</string>
     <string name="goals_unit_kcal">KCAL</string>
     <string name="goals_unit_g">g</string>
@@ -70,6 +77,8 @@
     <string name="meal_save">salvar</string>
     <string name="meal_empty_items">Nenhum alimento adicionado.</string>
     <string name="meal_remove_item">Remover alimento</string>
+    <string name="meal_remove_item_title">Excluir alimento?</string>
+    <string name="meal_remove_item_message">O alimento será removido da refeição.</string>
     <string name="meal_save_no_items">Adicione pelo menos um alimento.</string>
     <string name="meal_save_failed">Não foi possível salvar a refeição.</string>
     <string name="meal_not_found">Refeição não encontrada.</string>
@@ -94,7 +103,7 @@
     <string name="food_form_name">Nome do alimento</string>
     <string name="food_form_brand">Marca do alimento</string>
     <string name="food_form_reference">Quantidade de referência</string>
-    <string name="food_form_create">criar alimento</string>
+    <string name="food_form_create">salvar</string>
     <string name="food_form_save">salvar</string>
     <string name="food_form_archive">arquivar alimento</string>
     <string name="food_form_save_failed">Não foi possível salvar o alimento.</string>

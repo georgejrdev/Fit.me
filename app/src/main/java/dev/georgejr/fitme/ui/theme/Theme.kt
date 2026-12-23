@@ -9,23 +9,23 @@ import androidx.compose.ui.unit.dp
 
 private val FitMeColorScheme =
     lightColorScheme(
-        primary = Ink,
-        onPrimary = Paper,
-        primaryContainer = Panel,
+        primary = Primary,
+        onPrimary = Ink,
+        primaryContainer = PanelLight,
         onPrimaryContainer = Ink,
-        secondary = Ink,
-        onSecondary = Paper,
-        secondaryContainer = Panel,
+        secondary = Secondary,
+        onSecondary = Ink,
+        secondaryContainer = PanelLight,
         onSecondaryContainer = Ink,
         background = Paper,
         onBackground = Ink,
         surface = Paper,
         onSurface = Ink,
-        surfaceVariant = Panel,
+        surfaceVariant = PanelLight,
         onSurfaceVariant = Ink,
         outline = Ink,
         outlineVariant = Ink,
-        error = ErrorRed,
+        error = ErrorText,
         onError = Paper,
     )
 

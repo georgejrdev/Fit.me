@@ -31,7 +31,7 @@ class FoodFormScreenTest {
         composeRule.onNodeWithText("Calorias").assertIsDisplayed()
         composeRule.onNodeWithText("Gordura total").assertExists()
         composeRule.onNodeWithText("Sódio").assertExists()
-        composeRule.onNodeWithText("criar alimento").assertExists()
+        composeRule.onNodeWithText("salvar").assertExists()
         composeRule.onNodeWithText("arquivar alimento").assertDoesNotExist()
     }
 

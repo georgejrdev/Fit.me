@@ -1,7 +1,7 @@
 # Fit.me — Specification
 
 **Status:** approved
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-22
 
 ## 1. Problem
 
@@ -37,6 +37,8 @@ screen.
 
 - Social login, password recovery, public sign-up.
 - Integrations with wearables or exercise apps; calories burned.
+- Exercise mode and the navbar's "calorias"/"exercícios" mode switching: the buttons exist visually
+  in the v0.2.0 navbar but are inert (D83).
 - Photo/IA food recognition.
 - Barcode scanning and any external food database (Open Food Facts, TACO, TBCA, USDA).
 - Pre-loaded or seeded food catalog: every food is user-created.
@@ -65,6 +67,26 @@ screen.
 10. Calorias Home — editar alimento
 11. Calorias Home — menu de seleção (expandir e empurrar)
 12. Metas
+
+### Design migration (v0.2.0)
+
+The v0.2.0 release replaces the v0.1.0 monochrome visuals with the redesigned Figma file
+`9TBBQ2lWnEekdEn5FJJkrJ` (page `App`, `0:1`), keeping the same 12 screens and the same data model.
+The new frame `Elementos e componentes` (`42:178`) defines 25 components that become the source of
+truth for the UI:
+
+- `topbar`, `navbar - modo calorias`, `cabeçalho - visores`, `cabeçalho - voltar`, `separador`
+- `botão principal`, `botão secundário`, `botão secundário - seleção`,
+  `botão secundário - seleção - expandido`, `Botão - texto clicável`
+- `input - nutriente`, `input - número`, `input - texto`
+- `nutriente`, `nutriente - com estrela`, `nutriente - versão reduzida`
+- `Item - Refeição`, `descrição de refeição`, `alimento`, `selecionar alimento`,
+  `alimento selecionado`
+- `Título de seção`, `Subtítulo de seção`
+- `caixa de diálogo - confirmar exclusão`, `caixa de diálogo - erro`
+
+Palette of record (`Paleta de cores - kcal`): `#3F6929`, `#273620`, `#B2CFA3`, `#E0FFCF`,
+`#ABE08E`, `#EDFFE3`, `#D9D9D9`. `Paleta de cores - ignore` (blue tokens) is out of scope.
 
 ### Later
 
@@ -112,7 +134,7 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 | R4 | Each meal entry shows its foods, its calorie total, and actions: view nutritional info, edit, delete. | must |
 | R5 | Nutrient detail screen lists the 8 nutrients with consumed/goal and a progress bar. | must |
 | R6 | A nutrient bar turns red when consumption exceeds the goal. | must |
-| R7 | The user can pin at most 2 nutrients to the Home header; a third attempt shows the error message from the design. | must |
+| R7 | The user can pin at most 2 nutrients to the Home header; a third attempt shows the error dialog from frame `16:456`. | must |
 | R8 | The user can edit goals for the 8 nutrients. | must |
 | R9 | Registering a meal: choose the meal type, add foods, enter a quantity per food, review meal nutrients, save. | must |
 | R10 | Selecting a food in the add-food screen reveals a quantity input directly below that food. | must |
@@ -132,9 +154,24 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 | R24 | Food search ignores case and accents and orders by recent use, then name. | must |
 | R25 | Saving a food with the same name and brand as an existing one shows a non-blocking warning. | must |
 | R26 | Before any goal is set, Home shows a "set your goals" prompt and no division by zero. | must |
-| R27 | Protein and carbohydrates are pinned by default; the third-pin error is a snackbar. | must |
-| R28 | Dirty-form exit, meal deletion and food archiving require confirmation. | must |
+| R27 | Protein and carbohydrates are pinned by default; the third-pin error is the dialog from frame `16:456`. | must |
+| R28 | Dirty-form exit, meal deletion, removing a food from a meal and food archiving require confirmation. | must |
 | R29 | Any nutrient above its goal renders a red progress bar. | must |
+| R30 | Every screen and component uses the v0.2.0 Figma design tokens: exact palette colors, Source Serif 4 type styles, 1px black borders and 7dp/14dp radii; the old monochrome and per-nutrient bar tokens are removed. | must |
+| R31 | All screens show the 32dp top bar in `#273620` with light status bar icons. | must |
+| R32 | Element heights and component geometry match the Figma frames: topbar 32dp, navbar 64dp, primary button 48dp, secondary buttons and inputs 32dp, food row 48dp, selected food 70dp, nutrient row 47dp (32dp header + 16dp bar), reduced nutrient 32dp, meal card 164dp (117dp description + 48dp action bar), meal description card 96dp, back header 31dp, section title 22dp, subtitle 14dp; 32dp horizontal margins and 326dp content width. | must |
+| R33 | Primary buttons use `#ABE08E`, radius 7dp, 1px black border, Light 16 label, 48dp height; secondary buttons use `#B2CFA3`, radius 7dp, 1px black border, Light 16 label, 32dp height; the expanded meal-type selector is 156dp tall with the selected option in `#E0FFCF`. | must |
+| R34 | Inputs are 32dp tall, radius 7dp, 1px black border, Regular 12: text inputs `#B2CFA3`; number inputs `#B2CFA3` with a `#3F6929` unit chip and white text; nutrient inputs have a `#EDFFE3` label panel (191dp), a 64dp value field and a `#D9D9D9` unit chip (63dp), with rounded outer corners only. | must |
+| R35 | Nutrient rows are 326×47dp: 32dp header with 1px black border and top radius 7dp, 16dp `#BEBEBE` bar with bottom radius 7dp, Regular 12 label; starred rows show an 18dp `#FFCC00` star at the right; the reduced variant is 32dp with radius 7dp and no bar; over-goal bars stay red (`ErrorRed`). | must |
+| R36 | Home shows `cabeçalho - visores` (320×175dp: 128dp calorie ring, two 64×64dp pinned counters with double border and radius 14dp, "clique aqui para ver tudo" link Regular 10, separator), the 48dp primary button "registrar uma nova refeição", and sections "Café da manhã", "Almoço", "Janta", "Outros" with Regular 16 titles and meal cards (transparent description area with 1px black border and top radius 7dp; `#B2CFA3` action bar with "Calorias: X kcal" Regular 16 and 24dp view/edit/delete icons). | must |
+| R37 | Meal screens use the new components: meal view description card `#EDFFE3` 96dp Light 12; meal edit food rows 48dp `#EDFFE3` radius 7dp with delete icon; add-food rows 48dp with edit pencil and 32dp multi-select ellipse; selected food card 70dp `#D9D9D9` with white 24dp quantity row; back header with "voltar" Regular 10 and a 248×1dp separator. | must |
+| R38 | The Goals screen shows the title "metas" (Regular 16), subtitle "defina metas de consumo de nutrientes" (Regular 10), the eight nutrient inputs and the 48dp "salvar" primary button. | must |
+| R39 | The new navbar (`navbar - modo calorias`) appears on all 12 screens: 390×64dp `#D9D9D9`, 56×56dp `#404040` logo at (8,4), 1×32dp divider at x=184, two 48×48dp `#404040` mode buttons ("calorias", "exercícios") rendered inert, and two 32×32dp `#404040` context buttons (home, goals) that navigate; the navbar is an explicit palette exception. | must |
+| R40 | Dialogs are 320dp wide, `#EDFFE3`, radius 14dp: the error dialog shows the message "O máximo de nutrientes marcados com estrela são dois" (Light 14) and an "ok" action (Light 16); the delete-meal dialog shows title "Excluir refeição?" (Regular 16), message "A refeição e seus alimentos serão removidos." (Light 14) and actions "cancelar"/"excluir" (Light 16) in 48dp-tall action areas. | must |
+| R41 | Accessibility is preserved: every interactive target has at least a 48dp hit area even when its visual size is 24dp or 32dp; WCAG AA contrast; content descriptions and labeled inputs; font scale 2.0 does not clip or overlap text. | must |
+| R42 | Behavior, navigation and data are unchanged: same domain rules, database schema v1, calculations, confirmation rules, food archiving and eight nutrients; only the UI layer and presentation change. | must |
+| R43 | pt-BR strings follow the corrected Figma labels: singular "Proteína", "Carboidrato", "Calorias"; "Sódio: … mg" (mg lowercase); "Excluir refeição?"; "A refeição e seus alimentos serão removidos."; "O máximo de nutrientes marcados com estrela são dois"; space before kcal/KCAL; case per screen: "Café da manhã" in sections and lowercase in the selector, uppercase `KCAL` in nutrient rows, reduced nutrient summaries and form unit fields ("Calorias: 159/2.000 KCAL", "Calorias: 0 KCAL"), lowercase `kcal` in the Home ring and meal-card action bar ("Calorias: 130 kcal"). | must |
+| R44 | Release 0.2.0 bumps the version, installs over 0.1.0 preserving data and keeps every v0.1.0 acceptance criterion passing. | must |
 
 ## 7. Non-functional requirements
 
@@ -149,6 +186,9 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 - **Logging:** food names, quantities and nutrients are never logged; verbose logs are debug-only.
 - **Accessibility:** WCAG AA for the implemented screens (contrast, 48 dp targets, content
   descriptions, labeled inputs); TalkBack and font scale 2.0 checked each release.
+- **Design fidelity:** the redesigned Figma file is the visual source of truth for v0.2.0
+  (D79–D89); element heights and component geometry match the frames; the navbar is the only
+  documented palette exception (D83).
 - **Platform/stack:** native Android in **Kotlin**, Jetpack Compose + Material 3, Gradle, minSdk 26.
   No language instruction module applies (the `java` module was removed on 2026-12-04).
 - **Testing:** domain unit tests, Room tests in memory, Compose tests for three flows; JUnit4 +
@@ -165,66 +205,123 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 - **Observability:** debug-only local logs and GitHub Issues; no telemetry, no crash reporting.
 - **Versioning:** semver from `0.1.0`, monotonic `versionCode`, `vX.Y.Z` tags.
 - **Retention:** no pruning; growth estimate documented.
-- **Code language:** TBD in Round 2 (identifiers and commits).
+- **Code language:** English identifiers, table names and commits; pt-BR UI strings in `strings.xml` (D37).
 
 ## 8. Acceptance criteria
 
-- [ ] AC-1: With no meals for the day, Home shows 0 consumed and the saved goal for all 8 nutrients.
-- [ ] AC-2: Adding a meal with items of known quantities makes every daily total equal
+- [x] AC-1: With no meals for the day, Home shows 0 consumed and the saved goal for all 8 nutrients.
+- [x] AC-2: Adding a meal with items of known quantities makes every daily total equal
       `Σ(item.quantity / food.referenceQuantity × food.nutrient)` for each nutrient.
-- [ ] AC-3: Pin attempts 1 and 2 update the Home counters; attempt 3 shows the exact error text
-      from frame `16:456` and keeps the previous two.
-- [ ] AC-4: Selecting a food in the add-food screen shows a quantity input directly below it;
+- [x] AC-3: Pin attempts 1 and 2 update the Home counters; attempt 3 shows the error dialog from
+      frame `16:456` with the exact message and keeps the previous two.
+- [x] AC-4: Selecting a food in the add-food screen shows a quantity input directly below it;
       "adicionar à refeição" does not complete while any selected food has an invalid quantity.
-- [ ] AC-5: Deleting a meal removes its contribution from the Home totals immediately.
-- [ ] AC-6: Creating a food with an empty name, reference quantity ≤ 0, or a negative nutrient is
+- [x] AC-5: Deleting a meal removes its contribution from the Home totals immediately.
+- [x] AC-6: Creating a food with an empty name, reference quantity ≤ 0, or a negative nutrient is
       rejected and nothing is persisted.
-- [ ] AC-7: A nutrient bar renders red when consumed > goal, and in the normal color otherwise.
-- [ ] AC-8: After a restart, today's meals and goals reload unchanged.
-- [ ] AC-9: With the network blocked, food search still returns the user's foods.
-- [ ] AC-10: The built APK's manifest declares no `INTERNET` permission and the app has no
+- [x] AC-7: A nutrient bar renders red when consumed > goal, and `#BEBEBE` otherwise.
+- [x] AC-8: After a restart, today's meals and goals reload unchanged.
+- [x] AC-9: With the network blocked, food search still returns the user's foods.
+- [x] AC-10: The built APK's manifest declares no `INTERNET` permission and the app has no
       network call site.
-- [ ] AC-11: Selecting a food leaves the quantity empty; the add action stays disabled for an
+- [x] AC-11: Selecting a food leaves the quantity empty; the add action stays disabled for an
       empty, zero or negative quantity and enables on a valid one.
-- [ ] AC-12: Saving a meal with zero items is impossible from the UI and no empty meal row exists
+- [x] AC-12: Saving a meal with zero items is impossible from the UI and no empty meal row exists
       in the database.
-- [ ] AC-13: Searching "cafe" returns "Café"; a food used yesterday appears before an unused one
+- [x] AC-13: Searching "cafe" returns "Café"; a food used yesterday appears before an unused one
       with an earlier name.
-- [ ] AC-14: Creating a food with an existing name and brand shows a warning and still persists
+- [x] AC-14: Creating a food with an existing name and brand shows a warning and still persists
       when confirmed.
-- [ ] AC-15: On first run, Home shows 0 and the "set your goals" prompt with no `NaN`/`Infinity`;
+- [x] AC-15: On first run, Home shows 0 and the "set your goals" prompt with no `NaN`/`Infinity`;
       after saving a goal, progress renders against it.
-- [ ] AC-16: Changing a form and pressing system back shows a discard dialog; cancelling keeps the
+- [x] AC-16: Changing a form and pressing system back shows a discard dialog; cancelling keeps the
       edits.
-- [ ] AC-17: A nutrient above its goal renders a red bar; at or below, the normal color.
-- [ ] AC-18: CI fails the build on a lint error or a failing unit test, and passes on a clean tree.
-- [ ] AC-19: With 50 foods and 20 meals, Home renders within 1 s and a day query stays under 50 ms
+- [x] AC-17: A nutrient above its goal renders a red bar; at or below, `#BEBEBE`.
+- [x] AC-18: CI fails the build on a lint error or a failing unit test, and passes on a clean tree.
+- [x] AC-19: With 50 foods and 20 meals, Home renders within 1 s and a day query stays under 50 ms
       on a mid-range device.
-- [ ] AC-20: A release build's `logcat` contains no food name, quantity or nutrient value.
-- [ ] AC-21: The keystore and `keystore.properties` are absent from the repository and from the APK.
-- [ ] AC-22: The exported Room schema v1 exists in `schemas/` and `MigrationTestHelper` opens it.
-- [ ] AC-23: Installing a new version over the previous one preserves every meal, food and goal.
-- [ ] AC-24: A forced migration failure shows the error screen and leaves the database unchanged.
-- [ ] AC-25: The Auto Backup rules include the database and preferences and exclude the cache.
-- [ ] AC-26: With an empty catalog, the add-food screen shows the empty-state explanation and the
+- [x] AC-20: A release build's `logcat` contains no food name, quantity or nutrient value.
+- [x] AC-21: The keystore and `keystore.properties` are absent from the repository and from the APK.
+- [x] AC-22: The exported Room schema v1 exists in `schemas/` and `MigrationTestHelper` opens it.
+- [x] AC-23: Installing a new version over the previous one preserves every meal, food and goal.
+- [x] AC-24: A forced migration failure shows the error screen and leaves the database unchanged.
+- [x] AC-25: The Auto Backup rules include the database and preferences and exclude the cache.
+- [x] AC-26: With an empty catalog, the add-food screen shows the empty-state explanation and the
       "criar novo alimento" action; after creating a food, it appears in the list.
-- [ ] AC-27: A nutrient whose goal is 0 shows "sem meta" with no progress fill (the frame's 16 dp
+- [x] AC-27: A nutrient whose goal is 0 shows "sem meta" with no progress fill (the frame's 16 dp
       colour strip stays) and no `NaN`; the "set your goals" prompt appears only while all eight
       goals are 0.
-- [ ] AC-28: The built APK declares `applicationId` `dev.georgejr.fitme`.
-- [ ] AC-29: Pushing a `vX.Y.Z` tag publishes a signed `fitme-X.Y.Z.apk` and its SHA-256 to
+- [x] AC-28: The built APK declares `applicationId` `dev.georgejr.fitme`.
+- [x] AC-29: Pushing a `vX.Y.Z` tag publishes a signed `fitme-X.Y.Z.apk` and its SHA-256 to
       GitHub Releases, with the tag's description and a changelog grouped by commit type; the APK
       installs over the previous version.
+- [ ] AC-30: No v0.1.0 color token remains in UI code (monochrome `Panel`, grey `TopBar`,
+      `NavIdle`, per-nutrient bar colors); all UI colors are the v0.2.0 tokens (`#273620`,
+      `#ABE08E`, `#B2CFA3`, `#E0FFCF`, `#EDFFE3`, `#3F6929`, `#D9D9D9`, `#BEBEBE`, `#FFCC00`,
+      `#404040`, `#000000`, `#FFFFFF`) plus `ErrorRed` for over-goal bars.
+- [ ] AC-31: Screenshot comparison of each of the 12 screens against its Figma frame passes for
+      palette, 1px black borders, radii, typography and the element heights/sizes in R32 (e.g.
+      topbar 390×32, navbar 390×64, primary button 326×48, secondary/inputs 326×32, food row
+      326×48, selected food 326×70, meal card 326×164, nutrient row 326×47, reduced nutrient
+      326×32).
+- [ ] AC-32: Every screen renders the 32dp top bar in `#273620` and the status bar icons are
+      light.
+- [ ] AC-33: Home renders `cabeçalho - visores` at 320×175 with a 128dp ring and 64×64 counters;
+      meal cards at 326×164 with a transparent 117dp description and 48dp `#B2CFA3` action bar,
+      three 24dp icons with 48dp hit boxes and "Calorias: X kcal"; primary button 326×48
+      `#ABE08E`; sections ordered Café da manhã, Almoço, Janta, Outros.
+- [ ] AC-34: Nutrient rows show `#BEBEBE` bars; over-goal rows render `ErrorRed`; starred rows
+      show the 18dp `#FFCC00` star; meal screens use the 32dp reduced row.
+- [ ] AC-35: A third pin attempt shows the 320dp `#EDFFE3` radius-14 error dialog with the exact
+      message and an "ok" action that dismisses it; no snackbar appears.
+- [ ] AC-36: Deleting a meal shows the confirmation dialog with title "Excluir refeição?", message
+      "A refeição e seus alimentos serão removidos.", actions "cancelar"/"excluir"; confirming
+      deletes and updates totals, cancelling keeps the meal.
+- [ ] AC-37: All 12 screens show the navbar 390×64 `#D9D9D9` with logo 56×56, divider, two 48×48
+      mode buttons that have no click action and are not exposed as clickable, and two 32×32
+      home/goals buttons that navigate and expose the selected state; every control has a ≥48dp
+      hit area.
+- [ ] AC-38: Add-food screens show 48dp food rows with a 32dp multi-select ellipse and edit
+      pencil; selecting a food renders the 70dp `#D9D9D9` card with the white 24dp quantity row;
+      quantity validation from AC-4/AC-11 still passes.
+- [ ] AC-39: The meal edit screen shows 48dp `#EDFFE3` food rows with delete icons, the expanded
+      meal-type selector with `#E0FFCF` on the selected option, and a 48dp `#ABE08E` "salvar"
+      button.
+- [ ] AC-40: Food form and Goals screens match the Figma components: 32dp inputs (`#B2CFA3`,
+      1px black border, radius 7dp), three-part nutrient inputs (`#EDFFE3` label, 64dp field,
+      `#D9D9D9` unit), number input with `#3F6929` white unit chip; Goals has the "metas" title,
+      subtitle and 48dp "salvar" button; values persist (AC-8/AC-15 pass).
+- [ ] AC-41: Typography matches the frames: Source Serif 4 with Regular 16 titles, Light 16
+      buttons and dialog actions, Regular 14 meal-card names/description, Light 14 dialog message,
+      Regular 12 nutrient/input labels, Light 12 view-meal description, Light 12 counter values,
+      Regular 10 links/subtitle, Regular 10 brand text, ExtraLight 10 counter captions.
+- [ ] AC-42: Accessibility checks pass on all 12 screens: all touch targets ≥48dp, WCAG AA
+      contrast, TalkBack content descriptions/labels, and font scale 2.0 shows no clipped or
+      overlapping text.
+- [ ] AC-43: The 0.2.0 build installs over 0.1.0 preserving all meals, foods and goals, requires
+      no schema migration, and all AC-1..AC-29 still pass.
+- [ ] AC-44: Visible strings match the corrected Figma labels: "Proteína", "Carboidrato",
+      "Calorias", "Sódio: … mg" (mg lowercase), "Excluir refeição?", "A refeição e seus
+      alimentos serão removidos.", "O máximo de nutrientes marcados com estrela são dois",
+      "Café da manhã" in sections and lowercase in the selector; per-screen casing: uppercase
+      `KCAL` in nutrient rows, reduced nutrient summaries and form unit fields
+      ("Calorias: 159/2.000 KCAL", "Calorias: 0 KCAL"), lowercase `kcal` in the Home ring and
+      meal-card action bar ("Calorias: 130 kcal"), with a space before kcal/KCAL.
+- [ ] AC-45: Removing a food from a meal shows the confirmation dialog with title
+      "Excluir alimento?", message "O alimento será removido da refeição.", actions
+      "cancelar"/"excluir"; confirming removes the item and cancelling keeps it.
 
 ## 9. Constraints
 
-- Greenfield repository: no application code yet.
+- Repository started greenfield; the MVP is implemented and shipped as release `v0.1.0` (2026-12-06).
 - Native Android, Kotlin, Jetpack Compose + Material 3, Gradle, minSdk 26 (D14, D15, D16).
 - One local profile per device; no login, no sync, no `INTERNET` permission (D17, D18).
 - AGPL-3.0-or-later for the application.
 - The `.ai-instructions` `java` module was removed on 2026-12-04; no language module applies.
 - Documentation layout and language policy from `.ai-instructions/core/documentation.md`.
 - No external food database and no bundled nutrition dataset (licensing and explicit decision).
+- Design migration v0.2.0 uses the redesigned Figma file as the visual source of truth; the navbar
+  is the only documented exception (D79–D83).
 - Mobile-first UI: the design is 390 px wide; tablets and desktop are not targets.
 - Team: owner plus AI agents; no hard external deadline; budget R$ 0/month (D21, D22).
 - Distribution: signed APK; Play Store deferred (D19).
@@ -281,7 +378,7 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 | D46 | Accent/case-insensitive substring search, recent use first | "cafe" must find "Café"; recency speeds logging |
 | D47 | Duplicates allowed with a non-blocking warning | Real duplicates exist; blocking irritates |
 | D48 | First run: zero goals, Home prompt, goal 0 = "no goal" | No invented targets; no onboarding in the design |
-| D49 | Protein + carbs pinned by default; third-pin error in a snackbar | Matches the prototype |
+| D49 | Protein + carbs pinned by default; third-pin error in a snackbar (superseded by D85: dialog) | Matches the prototype |
 | D50 | Confirm dirty-form exit, meal deletion and food archiving | Costly or irreversible actions |
 | D51 | Any nutrient over goal renders a red bar | One rule in one component |
 | D52 | Domain unit tests + Room in-memory + Compose tests for three flows | Highest return per hour; math and flows are where failure hurts |
@@ -311,6 +408,17 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 | D76 | `applicationId` is `dev.georgejr.fitme` | Stable identity; changing it forces reinstall with data loss |
 | D77 | Empty catalog shows an explanation and "criar novo alimento" as primary action | A manual catalog always starts empty; must not look broken |
 | D78 | Goal 0 = "no goal" for that nutrient; prompt only when all eight are 0 | Avoids NaN and red bars at 0/0; allows partial tracking |
+| D79 | v0.2.0 is a full design migration to the redesigned Figma (palette, components, typography, icons, layout, new interactions visible in the frames); domain, data and schema unchanged | Owner asked for an integral, unchanged import of the new design |
+| D80 | Element heights and component geometry follow the Figma frames literally | Explicit owner instruction; removes approximations |
+| D81 | Visual sizes follow Figma; every interactive element keeps a ≥48dp hit area | D25/D-18 and WCAG AA remain mandatory |
+| D82 | New green palette tokens replace the monochrome and per-nutrient tokens; `Paleta de cores - ignore` excluded | Verified Figma palette; single token set |
+| D83 | `navbar - modo calorias` implemented on all 12 screens as drawn, mode buttons inert; explicit palette exception | User decision; exercise mode out of scope while the navbar is in exception state |
+| D84 | Nutrient bars `#BEBEBE`; over-goal keeps red `ErrorRed` (`#FF0000`) | Preserves R6/R29; user decision |
+| D85 | Third-pin error uses `caixa de diálogo - erro`; snackbar removed | User chose the Figma dialog |
+| D86 | Delete-meal confirmation uses `caixa de diálogo - confirmar exclusão` with exact title, message and actions | Component now defined in Figma |
+| D87 | DESIGN.md behavioral deviations (D-11..D-19) remain; visual conflicts resolve to Figma; new Figma affordances adopted (multi-select, edit pencil, delete-food icon, Metas subtitle/save, reduced nutrient, back header, section titles) | User decision: behaviors kept, appearance follows Figma |
+| D88 | Figma text labels are the pt-BR source strings (singular names, mg for sodium, space before kcal) | Strings verified consistent across all frames |
+| D89 | Version 0.2.0, no schema change; AC-1..AC-29 remain and visual AC-30..AC-44 are added | User chose the 0.2.0 version |
 
 ## 11. Risks
 
@@ -329,6 +437,10 @@ Indexes: `meal(local_date)`, `meal_item(meal_id)`, `food(name)`, `goal(effective
 | No telemetry means silent crashes | Bugs go unreported | Local debug logs; GitHub Issues template; smoke test each release |
 | Auto Backup may lag or not run | Data loss after device loss | Documented expectation; checklist verifies restore |
 | No rollback for a bad release | Users stuck until a fix ships | Upgrade smoke test in the checklist; previous APK kept published |
+| Fixed Figma heights vs font scale 2.0 | Clipped or overlapping text | Allow content growth above the base height when font scale > 1.0; verify AC-42 |
+| Navbar in exception state | Rework when the final navbar/logo arrives | Isolated single component; palette exception documented (D83) |
+| Token drift between Figma palette and code | Old colors survive the migration | Single token file; AC-30 checks old tokens are gone |
+| Visual regression across 12 screens | Missed restyled detail | Screenshot comparison against every frame (AC-31) |
 
 ## 12. Open questions
 
@@ -351,3 +463,9 @@ None. Every branch was decided or explicitly deferred during the kickoff.
 | 2026-12-04 | Platform changed to native Android/Kotlin (D14); D3 superseded; hosting/budget re-scoped | User corrected the platform after Round 0 |
 | 2026-12-05 | AC-27 clarified: a goal-0 nutrient keeps frame `4:14`'s 16 dp colour strip and has no progress fill | User chose literal Figma fidelity over the "no bar" wording |
 | 2026-12-06 | Release pipeline: `vX.Y.Z` tags publish the signed APK, its SHA-256, the tag description and a generated changelog to GitHub Releases (D19, D61, D64, D71); AC-29 added | User requested installable releases with a version description and changelog |
+| 2026-12-22 | Version 0.1.0 closed: all 29 acceptance criteria marked done; stale §7 code-language and §9 greenfield lines corrected; device smoke test passed | User installed the published `fitme-0.1.0.apk` on a phone and confirmed it works |
+| 2026-12-22 | Design migration v0.2.0: new green palette, componentized Figma, navbar, dialogs, typography and heights; R30–R44, AC-30–AC-44, D79–D89; R7/R27/AC-3/AC-7/AC-17 updated | Owner redesigned the Figma file and asked for the new design imported fully into the app |
+| 2026-12-22 | v0.2.0 design migration specification approved | Explicit user approval |
+| 2026-12-22 | AC-41 corrected: brand text is Regular 10 per the frames (user chose Figma over the original wording) | Conflict found during v0.2.0 implementation |
+| 2026-12-23 | Per-screen casing clarified in R43 and AC-44: uppercase KCAL in nutrient rows, reduced nutrient summaries and form unit fields; lowercase kcal in the Home ring and meal-card action bar | Direct Figma text dump and user-approved test edits |
+| 2026-12-23 | Owner manual-test review: meal-type selector arrow added per Figma components `42:320`/`42:359`; meal-card action bar bottom corners r7 corrected; food removal from a meal now requires confirmation (R28, AC-45); Home meal-card icon targets centered in non-overlapping 48dp boxes at approximately x=194/242/290 (DESIGN D-29, no spec change) | Owner manual test of the v0.2.0 migration |

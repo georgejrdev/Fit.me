@@ -39,7 +39,7 @@ class MealEditScreenTest {
 
         composeRule.onNodeWithText("Arroz").assertIsDisplayed()
         composeRule.onNodeWithText("100 g").assertIsDisplayed()
-        composeRule.onNodeWithText("Calorias: 130 kcal").assertExists()
+        composeRule.onNodeWithText("Calorias: 130 KCAL").assertExists()
         composeRule.onNodeWithText("Proteína: 2,8 g").assertExists()
         composeRule.onNodeWithText("salvar").assertIsEnabled()
     }
@@ -92,19 +92,19 @@ class MealEditScreenTest {
             onTypeChange = { changed = it },
         )
 
-        composeRule.onNodeWithText("Café da manhã", substring = true).performClick()
+        composeRule.onNodeWithText("café da manhã", substring = true).performClick()
 
-        composeRule.onAllNodesWithText("Café da manhã", substring = true).assertCountEquals(2)
-        composeRule.onNodeWithText("Almoço").assertExists()
-        composeRule.onNodeWithText("Janta").assertExists()
-        composeRule.onNodeWithText("Outros").assertExists()
+        composeRule.onAllNodesWithText("café da manhã", substring = true).assertCountEquals(2)
+        composeRule.onNodeWithText("almoço").assertExists()
+        composeRule.onNodeWithText("janta").assertExists()
+        composeRule.onNodeWithText("outros").assertExists()
 
-        composeRule.onNodeWithText("Almoço").performClick()
+        composeRule.onNodeWithText("almoço").performClick()
 
         assertThat(changed).isEqualTo(MealType.LUNCH)
-        composeRule.onAllNodesWithText("Janta").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Outros").assertCountEquals(0)
-        composeRule.onNodeWithText("Café da manhã", substring = true).assertExists()
+        composeRule.onAllNodesWithText("janta").assertCountEquals(0)
+        composeRule.onAllNodesWithText("outros").assertCountEquals(0)
+        composeRule.onNodeWithText("café da manhã", substring = true).assertExists()
     }
 
     private fun setContent(

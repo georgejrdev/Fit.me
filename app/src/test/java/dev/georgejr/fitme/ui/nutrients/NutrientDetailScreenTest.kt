@@ -48,7 +48,7 @@ class NutrientDetailScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Carboidratos: 1.700/1.600 g").assertExists()
+        composeRule.onNodeWithText("Carboidrato: 1.700/1.600 g").assertExists()
         composeRule.onNodeWithText("Proteína: 91/100 g").assertExists()
         composeRule.onNodeWithContentDescription("acima da meta").assertExists()
     }
@@ -92,7 +92,7 @@ class NutrientDetailScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Calorias: 0 kcal").assertIsDisplayed()
+        composeRule.onNodeWithText("Calorias: 0 KCAL").assertIsDisplayed()
         composeRule.onAllNodesWithContentDescription("sem meta").onFirst().assertExists()
         composeRule.onAllNodesWithContentDescription("dentro da meta").assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription("acima da meta").assertCountEquals(0)
@@ -145,7 +145,7 @@ class NutrientDetailScreenTest {
     }
 
     @Test
-    fun `should show the exact snackbar when a third nutrient is attempted`() {
+    fun `should show the exact error dialog when a third nutrient is attempted`() {
         val events = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         composeRule.setContent {
             FitMeTheme {
@@ -166,9 +166,13 @@ class NutrientDetailScreenTest {
         composeRule.runOnIdle { events.tryEmit(Unit) }
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithText(
-                "Só é possível marcar dois nutrientes para serem exibidos nos widgets",
+                "O máximo de nutrientes marcados com estrela são dois",
             ).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithText("ok").performClick()
+        composeRule.onAllNodesWithText(
+            "O máximo de nutrientes marcados com estrela são dois",
+        ).assertCountEquals(0)
     }
 
     private companion object {

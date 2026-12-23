@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,11 +28,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.georgejr.fitme.R
 import dev.georgejr.fitme.domain.model.Nutrient
@@ -40,23 +42,27 @@ import dev.georgejr.fitme.domain.model.ReferenceUnit
 import dev.georgejr.fitme.domain.validation.FoodViolation
 import dev.georgejr.fitme.ui.common.BackHeader
 import dev.georgejr.fitme.ui.common.FitMeButton
+import dev.georgejr.fitme.ui.common.FitMeDialog
+import dev.georgejr.fitme.ui.common.FitMeDialogAction
 import dev.georgejr.fitme.ui.common.FitMeField
-import dev.georgejr.fitme.ui.common.FitMeLabelCell
 import dev.georgejr.fitme.ui.common.FitMeLeftRounded
+import dev.georgejr.fitme.ui.common.FitMeNutrientInput
 import dev.georgejr.fitme.ui.common.FitMeRightRounded
-import dev.georgejr.fitme.ui.common.FitMeSquare
 import dev.georgejr.fitme.ui.common.FitMeUnitCell
 import dev.georgejr.fitme.ui.nutrients.nutrientLabel
 import dev.georgejr.fitme.ui.nutrients.nutrientUnit
-import dev.georgejr.fitme.ui.theme.ErrorRed
+import dev.georgejr.fitme.ui.theme.ErrorText
 import dev.georgejr.fitme.ui.theme.FitMeType
 import dev.georgejr.fitme.ui.theme.Ink
+import dev.georgejr.fitme.ui.theme.Paper
+import dev.georgejr.fitme.ui.theme.UnitChip
 
 /**
  * Creates or edits a food (frames `4:383` and `13:20`, R13, R23, R25).
  *
  * The frame omits "Gordura total", but the fixed set of eight nutrients (D9) is required, so the
- * form always shows all eight rows.
+ * form always shows all eight rows. Both modes save with the primary "salvar" button; editing
+ * keeps the "arquivar alimento" action below it.
  */
 @Composable
 fun FoodFormScreen(
@@ -121,89 +127,81 @@ fun FoodFormScreen(
     }
 
     if (showDiscardDialog) {
-        AlertDialog(
+        FitMeDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text(text = stringResource(R.string.food_discard_title)) },
-            text = { Text(text = stringResource(R.string.food_discard_message)) },
-            confirmButton = {
-                TextButton(
+            title = stringResource(R.string.food_discard_title),
+            message = stringResource(R.string.food_discard_message),
+            actions = {
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_keep_editing),
+                    onClick = { showDiscardDialog = false },
+                )
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_discard),
                     onClick = {
                         showDiscardDialog = false
                         onBack()
                     },
-                ) {
-                    Text(text = stringResource(R.string.food_discard))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) {
-                    Text(text = stringResource(R.string.food_keep_editing))
-                }
+                )
             },
         )
     }
 
     if (state.duplicateDialog) {
-        AlertDialog(
+        FitMeDialog(
             onDismissRequest = onDismissDuplicate,
-            title = { Text(text = stringResource(R.string.food_duplicate_title)) },
-            text = { Text(text = stringResource(R.string.food_duplicate_message)) },
-            confirmButton = {
-                TextButton(onClick = onConfirmDuplicate) {
-                    Text(text = stringResource(R.string.food_duplicate_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismissDuplicate) {
-                    Text(text = stringResource(R.string.cancel))
-                }
+            title = stringResource(R.string.food_duplicate_title),
+            message = stringResource(R.string.food_duplicate_message),
+            actions = {
+                FitMeDialogAction(
+                    text = stringResource(R.string.cancel),
+                    onClick = onDismissDuplicate,
+                )
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_duplicate_confirm),
+                    onClick = onConfirmDuplicate,
+                )
             },
         )
     }
 
     if (state.refreshDialog) {
-        AlertDialog(
+        FitMeDialog(
             onDismissRequest = onDeclineRefresh,
-            title = { Text(text = stringResource(R.string.food_refresh_title)) },
-            text = { Text(text = stringResource(R.string.food_refresh_message)) },
-            confirmButton = {
-                TextButton(onClick = onConfirmRefresh) {
-                    Text(text = stringResource(R.string.food_refresh_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDeclineRefresh) {
-                    Text(text = stringResource(R.string.food_refresh_decline))
-                }
+            title = stringResource(R.string.food_refresh_title),
+            message = stringResource(R.string.food_refresh_message),
+            actions = {
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_refresh_decline),
+                    onClick = onDeclineRefresh,
+                )
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_refresh_confirm),
+                    onClick = onConfirmRefresh,
+                )
             },
         )
     }
 
     if (state.archiveDialog) {
-        AlertDialog(
+        FitMeDialog(
             onDismissRequest = onDismissArchive,
-            title = { Text(text = stringResource(R.string.food_archive_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = stringResource(R.string.food_archive_message))
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.food_archive_usage,
-                            state.archiveUsage,
-                            state.archiveUsage,
-                        ),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onConfirmArchive) {
-                    Text(text = stringResource(R.string.food_archive_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismissArchive) {
-                    Text(text = stringResource(R.string.cancel))
-                }
+            title = stringResource(R.string.food_archive_title),
+            message = stringResource(R.string.food_archive_message),
+            detail = pluralStringResource(
+                R.plurals.food_archive_usage,
+                state.archiveUsage,
+                state.archiveUsage,
+            ),
+            actions = {
+                FitMeDialogAction(
+                    text = stringResource(R.string.cancel),
+                    onClick = onDismissArchive,
+                )
+                FitMeDialogAction(
+                    text = stringResource(R.string.food_archive_confirm),
+                    onClick = onConfirmArchive,
+                )
             },
         )
     }
@@ -226,10 +224,10 @@ private fun FoodForm(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 13.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 32.dp, bottom = 24.dp),
     ) {
         BackHeader(onBack = onBack)
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(15.dp))
 
         FitMeField(
             value = state.name,
@@ -246,7 +244,7 @@ private fun FoodForm(
         Spacer(modifier = Modifier.height(8.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth().height(32.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -264,49 +262,32 @@ private fun FoodForm(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Nutrient.entries.forEach { nutrient ->
-            Row(
-                modifier = Modifier.fillMaxWidth().height(32.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                FitMeLabelCell(
-                    text = nutrientLabel(nutrient),
-                    modifier = Modifier.weight(1f),
-                    shape = FitMeLeftRounded,
-                )
-                FitMeField(
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Nutrient.entries.forEach { nutrient ->
+                FitMeNutrientInput(
+                    label = nutrientLabel(nutrient),
                     value = state.nutrientTexts[nutrient].orEmpty(),
                     onValueChange = { onNutrientChange(nutrient, it) },
-                    modifier = Modifier.width(64.dp),
-                    keyboardType = KeyboardType.Decimal,
-                    textAlign = TextAlign.Center,
-                    shape = FitMeSquare,
-                )
-                FitMeUnitCell(
-                    text = unitLabel(nutrient),
-                    modifier = Modifier.width(63.dp),
-                    shape = FitMeRightRounded,
+                    unit = unitLabel(nutrient),
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         errorMessages(state).forEach { message ->
             Text(
                 text = stringResource(message),
-                color = ErrorRed,
+                color = ErrorText,
                 style = FitMeType.label12,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
 
         if (state.saveFailed) {
             Text(
                 text = stringResource(R.string.food_form_save_failed),
-                color = ErrorRed,
+                color = ErrorText,
                 style = FitMeType.label12,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
 
@@ -316,8 +297,6 @@ private fun FoodForm(
                 if (state.isEditing) R.string.food_form_save else R.string.food_form_create,
             ),
             onClick = onSave,
-            compact = true,
-            filled = true,
         )
 
         if (state.isEditing) {
@@ -328,7 +307,7 @@ private fun FoodForm(
             ) {
                 Text(
                     text = stringResource(R.string.food_form_archive),
-                    color = ErrorRed,
+                    color = ErrorText,
                     style = FitMeType.label12,
                 )
             }
@@ -344,13 +323,42 @@ private fun UnitSelector(
     var expanded by remember { mutableStateOf(false) }
 
     Box {
-        FitMeUnitCell(
-            text = unit.symbol(),
-            modifier = Modifier
-                .width(83.dp)
-                .clickable(role = Role.Button) { expanded = true },
-            shape = FitMeRightRounded,
-        )
+        Layout(
+            modifier = Modifier.width(83.dp),
+            content = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) { expanded = true }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.TopStart,
+                ) {
+                    FitMeUnitCell(
+                        text = unit.symbol(),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = FitMeRightRounded,
+                        fill = UnitChip,
+                        textColor = Paper,
+                    )
+                }
+            },
+        ) { measurables, constraints ->
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+            val child = measurables.single().measure(
+                constraints.copy(
+                    minWidth = width,
+                    maxWidth = if (constraints.hasBoundedWidth) width else constraints.maxWidth,
+                    minHeight = 0,
+                    maxHeight = Constraints.Infinity,
+                ),
+            )
+            val extra = 16.dp.roundToPx()
+            val visualHeight = (child.height - extra).coerceAtLeast(32.dp.roundToPx())
+            layout(width, visualHeight) {
+                child.placeRelative(0, -8.dp.roundToPx())
+            }
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ReferenceUnit.entries.forEach { option ->
                 DropdownMenuItem(

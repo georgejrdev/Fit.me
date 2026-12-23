@@ -13,7 +13,7 @@ import dev.georgejr.fitme.R
 /**
  * Frame typography: Source Serif 4 at 10/12/14/16 px, always with 0.08em tracking.
  *
- * The Google Fonts family is a variable font, so the three weights are the same resource with a
+ * The Google Fonts family is a variable font, so the weights are the same resource with a
  * different `wght` axis value (200, 300 and 400).
  */
 private val SourceSerif =
@@ -38,7 +38,7 @@ private val SourceSerif =
 private val Base =
     TextStyle(
         fontFamily = SourceSerif,
-        fontWeight = FontWeight.Light,
+        fontWeight = FontWeight.Normal,
         letterSpacing = 0.08.em,
     )
 
@@ -51,19 +51,25 @@ object FitMeType {
     val title16 = Base.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal)
 
     /** Buttons and primary labels: Source Serif 4 Light, 16 px. */
-    val button16 = Base.copy(fontSize = 16.sp)
+    val button16 = Base.copy(fontSize = 16.sp, fontWeight = FontWeight.Light)
 
-    /** Descriptions and list rows: Source Serif 4 Light, 14 px. */
-    val description14 = Base.copy(fontSize = 14.sp)
+    /** Descriptions and list rows: Source Serif 4 Regular, 14 px. */
+    val description14 = Base.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal)
+
+    /** Dialog messages: Source Serif 4 Light, 14 px. */
+    val message14 = Base.copy(fontSize = 14.sp, fontWeight = FontWeight.Light)
 
     /** Form labels and values: Source Serif 4 Regular, 12 px. */
     val label12 = Base.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
 
-    /** Counter values: Source Serif 4 Light, 12 px. */
-    val counter12 = Base.copy(fontSize = 12.sp)
+    /** Counter values and view-meal description: Source Serif 4 Light, 12 px. */
+    val counter12 = Base.copy(fontSize = 12.sp, fontWeight = FontWeight.Light)
 
-    /** Captions and the "voltar" link: Source Serif 4 ExtraLight, 10 px. */
-    val caption10 = Base.copy(fontSize = 10.sp, fontWeight = FontWeight.ExtraLight)
+    /** Links, placeholders and brand text: Source Serif 4 Regular, 10 px. */
+    val caption10 = Base.copy(fontSize = 10.sp, fontWeight = FontWeight.Normal)
+
+    /** Counter captions: Source Serif 4 ExtraLight, 10 px. */
+    val mini10 = Base.copy(fontSize = 10.sp, fontWeight = FontWeight.ExtraLight)
 }
 
 val FitMeTypography =

@@ -633,3 +633,119 @@ lifecycle round would repeat those decisions without adding a new branch.
   installable APK, a version description and a changelog. Recorded as AC-29, on top of D19
   (GitHub Releases), D61 (keystore outside the repo), D64 (semver and monotonic versionCode) and
   D71 (SHA-256 and upgrade smoke test). The implementation is handed to the build agent.
+
+## Release closure — v0.1.0
+
+**Date:** 2026-12-22
+
+- 2026-12-06 — The owner merged `feature/s0-foundation` into `main` and pushed tag `v0.1.0`. The
+  GitHub Actions `Release` workflow published `fitme-0.1.0.apk` and `fitme-0.1.0.apk.sha256` on
+  the GitHub release; the `Verify` CI run passed on the merge.
+- 2026-12-22 — The owner installed the published APK on a physical phone and confirmed the app
+  works. The D71 device smoke test is recorded as passed (clean install; there is no previous
+  release to test an upgrade over). All 29 acceptance criteria in `SPEC.md` §8 are marked done.
+  Version 0.1.0 is closed.
+
+---
+
+## Round 1 — Design migration v0.2.0
+
+**Date:** 2026-12-22
+
+**Context**
+
+The owner redesigned the Figma file `9TBBQ2lWnEekdEn5FJJkrJ` (page `App`, `0:1`): a new green
+palette replaces the monochrome palette and the per-nutrient bar
+colors, every element is componentized in the new frame `Elementos e componentes` (`42:178`, 25
+components), and new components appear (`navbar - modo calorias`, `cabeçalho - visores`,
+`cabeçalho - voltar`, `Título de seção`, `Subtítulo de seção`, `nutriente - versão reduzida`,
+`alimento selecionado`, `selecionar alimento`, `caixa de diálogo - erro`,
+`caixa de diálogo - confirmar exclusão`). The owner asked to map every change and bring the new
+design into the app "plena, integral, sem mudanças", asking questions when in doubt.
+
+**Design audit**
+
+Read-only audit of all 12 screen frames and the 25 components:
+
+- Palette (`Paleta de cores - kcal`): `#3F6929`, `#273620`, `#B2CFA3`, `#E0FFCF`, `#ABE08E`,
+  `#EDFFE3`, `#D9D9D9`; the blue tokens belong to `Paleta de cores - ignore`.
+- Typography: Source Serif 4 at 10/12/14/16, weights ExtraLight/Light/Regular, with new style
+  mappings (meal-card description Regular 14, view-meal description Light 12, links Regular 10,
+  button labels Light 16, section title Regular 16, subtitle Regular 10, dialog title Regular 16,
+  dialog message Light 14).
+- Geometry: topbar 390×32; navbar 390×64 (logo 56×56, mode buttons 48×48, context buttons 32×32,
+  divider 1×32); primary button 326×48; secondary buttons and inputs 326×32; nutrient row 326×47
+  (32 header + 16 bar); reduced nutrient 326×32; food row 326×48; selected food 326×70; meal card
+  326×164 (117 description + 48 action bar); meal description card 326×96; dialogs 320 wide with
+  radius 14; cards/buttons/inputs radius 7 with 1px black borders; 32dp margins and 326dp content.
+- Inconsistencies found and fixed by the owner over three review passes: missing borders/radius in
+  `editar alimento`; plural vs singular nutrient labels; missing colon in "Gordura saturada:";
+  "Calorias: 130kcal" vs "Calorias: 130 kcal"; "Caloria: 0 KCAL"; "Sódio: 0 g" vs "mg"; primary
+  button `#AAE08E` vs palette `#ABE08E`; selected option `#BEFF9C` vs palette `#E0FFCF`; dialog
+  `#ECE6F0` vs palette `#EDFFE3`. The remaining exception is `navbar - modo calorias` (working
+  state with `#404040` controls and placeholder logo), confirmed by the owner.
+
+**Questions**
+
+1. Q: What is included in the design migration?
+   A: Integral Figma design (recommended), plus explicit attention to element heights.
+2. Q: The new navbar is in an exception state — how to handle it?
+   A: Implement as in Figma with inert mode buttons (recommended).
+3. Q: Keep 48dp touch targets even where Figma draws 24px icons and 32px buttons?
+   A: Yes, keep 48dp (recommended).
+4. Q: Keep the red bar when consumption exceeds the goal, although Figma only shows `#BEBEBE`?
+   A: Keep red above goal using ErrorRed (recommended).
+5. Q: How to show the third-pin error (frame `16:456`)?
+   A: Figma dialog (recommended).
+6. Q: What applies to the deviations recorded in `docs/design/DESIGN.md` (D-11..D-19)?
+   A: Keep behaviors, Figma appearance (recommended).
+7. Q: Version for this delivery?
+   A: `0.2.0` (recommended).
+
+**Decisions**
+
+- D79: v0.2.0 is a full design migration to the redesigned Figma (palette, components, typography,
+  icons, layout and the new interactions visible in the frames); domain, data model and schema
+  stay unchanged. — rationale: owner requested an integral, unchanged import of the new design.
+- D80: Element heights and component geometry follow the Figma frames literally. — rationale:
+  explicit owner instruction; removes approximations.
+- D81: Visual sizes follow Figma but every interactive element keeps a ≥48dp hit area. —
+  rationale: D25/D-18 and WCAG AA remain mandatory.
+- D82: New green palette tokens replace the monochrome and per-nutrient tokens; `Paleta de cores -
+  ignore` is excluded. — rationale: verified Figma palette; single token set.
+- D83: `navbar - modo calorias` is implemented on all 12 screens as drawn: logo placeholder
+  `#404040` 56×56, non-interactive `calorias`/`exercícios` mode buttons 48×48, home/goals context
+  buttons 32×32; it is an explicit exception to the palette until the design leaves its exception
+  state. — rationale: user decision; exercise mode is out of scope.
+- D84: Nutrient bars are `#BEBEBE`; a nutrient over goal keeps the red bar (`ErrorRed`
+  `#FF0000`), preserving R6/R29. — rationale: user decision; the over-goal state is required.
+- D85: Third-pin error is shown as the Figma dialog (`caixa de diálogo - erro`, `#EDFFE3`, radius
+  14) with the exact message and "ok"; it replaces the snackbar (supersedes the snackbar part of
+  D49 and updates R27). — rationale: user chose the Figma dialog.
+- D86: Delete-meal confirmation uses `caixa de diálogo - confirmar exclusão`: title "Excluir
+  refeição?", message "A refeição e seus alimentos serão removidos.", actions
+  "cancelar"/"excluir". — rationale: the component is now defined in the Figma.
+- D87: Existing behavioral deviations in `docs/design/DESIGN.md` (D-11..D-19) remain where they
+  are behavior; visual conflicts resolve in favor of Figma; new Figma affordances are adopted
+  (multi-select ellipse, edit-food pencil, delete-food icon, Metas subtitle + save button,
+  reduced nutrient row, back header, section title/subtitle). — rationale: user decision.
+- D88: Figma text labels are the pt-BR source strings (singular "Proteína"/"Carboidrato"/
+  "Calorias", "Sódio" in mg, "Calorias: X kcal" with space; verified across all frames). —
+  rationale: strings are now consistent in the file.
+- D89: Version 0.2.0; no database/schema change; AC-1..AC-29 stay in force and visual AC-30..AC-44
+  are added. — rationale: user chose 0.2.0.
+
+**Non-goals**
+
+- Exercise mode and mode switching: the navbar mode buttons are inert (D83).
+- Definitive logo artwork and the final navbar design: deferred while the navbar is in its
+  exception state.
+- Any change to domain rules, database schema, nutrition math or data.
+
+**Deferred**
+
+- Final navbar design and app logo (the navbar is explicitly in an exception state).
+- Exercises mode functionality (buttons inert).
+
+**Outcome:** decision frontier empty; `SPEC.md` updated for v0.2.0 and approved by the user on
+2026-12-22. Handed off to `lead` / `build`.
